@@ -19,8 +19,12 @@ NULL
     meta[["version"]] <- version
   }
 
-  # axis
-  meta[["axes"]] <- .make_axes_meta(axes)
+  # axes (from 0.6, they are part of the coordinate systems)
+  if (version == "0.6") {
+    meta[["coordinateSystems"]] <- .make_coordinate_systems(axes)
+  } else {
+    meta[["axes"]] <- .make_axes_meta(axes)
+  }
 
   # coordinate transformations
   meta[["coordinateTransformations"]] <- .make_empty_ct(axes)
@@ -224,6 +228,15 @@ NULL
       list(name = ., type = "space")
     }
   })
+}
+
+.make_coordinate_systems <- function(axes) {
+  list(
+    list(
+      name = .INTRINSIC_CS,
+      axes = .make_axes_meta(axes)
+    )
+  )
 }
 
 .make_datasets <- function(scalefactors, axes) {

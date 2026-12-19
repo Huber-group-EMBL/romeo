@@ -38,7 +38,7 @@ test_that("read spatialdata elements", {
 
   blobs_image <- system.file(
     "extdata",
-    "blobs_v3.zarr",
+    "blobs.zarr",
     "images",
     "blobs_multiscale_image",
     package = "spatialdataR"
@@ -52,7 +52,7 @@ test_that("read spatialdata elements", {
 
   blobs_label <- system.file(
     "extdata",
-    "blobs_v3.zarr",
+    "blobs.zarr",
     "labels",
     "blobs_multiscale_labels",
     package = "spatialdataR"
@@ -62,7 +62,5 @@ test_that("read spatialdata elements", {
     expect_no_condition()
 
   expect_s3_class(x, "ome_zarr")
-  # This is a bit counterintuitive but spatialdata labels elements are encoded
-  # as multiscale image from an OME point of view.
-  expect_identical(attr(x, "type"), "image")
+  expect_identical(attr(x, "type"), "label")
 })

@@ -36,7 +36,7 @@ OME-Zarr is a cloud-friendly data format for storing large bioimaging datasets, 
 
 In essence, an OME-Zarr file is a collection of data arrays with XYZCT dimensions (X, Y, and Z for space, C for channels and T for time) representing an image pyramid, combined with metadata (which lives in the attributes property of Zarr arrays) that describes the properties of these arrays, such as scales, annotations and coordinate spaces (Figure 1).    
 
-There exists multiple OME-Zarr formats each having its own [OME-NGFF specifications](https://ngff.openmicroscopy.org/specifications/index.html#) (Versions 0.4, 0.5, 0.6, etc.) and [Zarr formats](https://zarr-specs.readthedocs.io/en/latest/specs.html) (Versions 2 or 3). Currently, `r BiocStyle::Biocpkg("romeo")` provides utilities for manipulating OME-Zarr datasets using NGFF versions 0.4 and 0.5, as well as limited support for the transitional version 0.5-dev-spatialdata. The current released version of the OME-Zarr specification is 0.5. See [https://ngff.openmicroscopy.org/specifications](https://ngff.openmicroscopy.org/specifications) for more information.
+There exists multiple OME-Zarr formats each having its own [OME-NGFF specifications](https://ngff.openmicroscopy.org/specifications/index.html#) (Versions 0.4, 0.5, 0.6, etc.) and [Zarr formats](https://zarr-specs.readthedocs.io/en/latest/specs.html) (Versions 2 or 3). Currently, `r BiocStyle::Biocpkg("romeo")` provides utilities for manipulating OME-Zarr datasets using NGFF versions 0.4, 0.5 and 0.6, as well as limited support for the transitional version 0.5-dev-spatialdata. The current released version of the OME-Zarr specification is 0.6. See [https://ngff.openmicroscopy.org/specifications](https://ngff.openmicroscopy.org/specifications) for more information.
 
 :::: {style="display: grid; grid-template-columns: 200px min-content 1fr; grid-column-gap: 10px;"}
 
@@ -71,14 +71,14 @@ pak::pak("Huber-group-EMBL/romeo")
 This is a basic example which shows you how to read an OME-Zarr image. 
 By default, data are read lazily using `ZarrArray`. Here, the `ome_read()` function first validates
 that the attributes of the OME-Zarr image comply with the relevant OME-NGFF specifications 
-(version 0.4 in this example). If valid, it proceeds to read the data as a multi-scale `ome_zarr` object. 
+(version 0.5 in this example). If valid, it proceeds to read the data as a multi-scale `ome_zarr` object.
 
 ```{r read}
 library(romeo)
 library(utils)
 omezarrzip <- system.file(
   "extdata",
-  "test_ngff_image_v04.ome.zarr.zip",
+  "test_ngff_image_v05.ome.zarr.zip",
   package = "romeo"
 )
 td <- withr::local_tempfile(fileext = ".ome.zarr")
@@ -123,7 +123,7 @@ under the `labels` group.
 ```{r read_label_files}
 omezarrzip <- system.file(
   "extdata",
-  "test_ngff_image_v04.ome.zarr.zip",
+  "test_ngff_image_v05.ome.zarr.zip",
   package = "romeo"
 )
 td <- withr::local_tempfile(fileext = ".ome.zarr")
@@ -183,10 +183,11 @@ img <- readImage(img_file)
 img
 ```
 
-Currently, `r BiocStyle::Biocpkg("romeo")` supports the two most recent 
-OME-NGFF specs, Versions 0.4 and 0.5, corresponding to Zarr formats v2 and v3, 
-respectively. When writing the pyramid, we define the version, e.g. [0.4](https://ngff.openmicroscopy.org/specifications/0.4/index.html), and 
-also the image axes, e.g. `c("x", "y", "c")`, whose order and length 
+Currently, `r BiocStyle::Biocpkg("romeo")` supports the three most recent
+OME-NGFF specs, Versions 0.4, 0.5 and 0.6, where version 0.4 corresponds to
+Zarr format v2 and versions 0.5 and 0.6 to Zarr format v3. When writing the
+pyramid, we define the version, e.g. [0.6](https://ngff.openmicroscopy.org/specifications/0.6/index.html), and
+also the image axes, e.g. `c("x", "y", "c")`, whose order and length
 should match the `Image` object.
 
 ```{r write}
@@ -194,7 +195,7 @@ ome_img <- ome_write(
   img,
   path = tempfile(fileext = ".ome.zarr"),
   axes = c("x", "y", "c"),
-  version = "0.4",
+  version = "0.6",
   storage_options = list(chunk_dim = c(64, 64, 1))
 )
 plot(ome_img, 1)
@@ -210,7 +211,7 @@ ome_img <- ome_write(
   img,
   path = tempfile(fileext = ".ome.zarr"),
   axes = c("x", "y", "c"),
-  version = "0.5",
+  version = "0.6",
   scalefactors = c(2, 2, 3),
   storage_options = list(chunk_dim = c(64, 64, 1))
 )
@@ -232,14 +233,14 @@ nuc_th
 ```
 
 We can now write the label pyramid. The arguments are similar to those used 
-for writing image pyramids, but when `type = "label"` is specified, [OME-NGFF label 
-specifications](https://ngff.openmicroscopy.org/specifications/0.4/index.html#labels-metadata) is used to write the Zarr attributes. 
+for writing image pyramids, but when `type = "label"` is specified, [OME-NGFF label
+specifications](https://ngff.openmicroscopy.org/specifications/0.6/index.html#labels-metadata) is used to write the Zarr attributes.
 
 ```{r write_label}
 ome_nuc_th <- ome_write(
   nuc_th,
   path = tempfile(fileext = ".ome.zarr"),
-  version = "0.4",
+  version = "0.6",
   scalefactors = c(2, 2, 3),
   storage_options = list(chunk_dim = c(64, 64)),
   type = "label"
@@ -256,14 +257,14 @@ td <- tempfile(fileext = ".ome.zarr")
 ome_nuc <- ome_write(
   nuc,
   path = td,
-  version = "0.4",
+  version = "0.6",
   storage_options = list(chunk_dim = c(64, 64))
 )
 
 ome_nuc_th <- ome_write(
   nuc_th,
   path = td,
-  version = "0.4",
+  version = "0.6",
   scalefactors = c(2, 2, 3),
   storage_options = list(chunk_dim = c(64, 64)),
   type = "label",
@@ -280,13 +281,13 @@ plot(ome_nuc_th, 3)
 ```
 
 Additional metadata information about labels can also be provided using the 
-`label_metadata` argument, e.g. colors, properties etc. See [OME-NGFF image-label specifications](https://ngff.openmicroscopy.org/specifications/0.4/index.html#image-label-metadata) for more information. 
+`label_metadata` argument, e.g. colors, properties etc. See [OME-NGFF image-label specifications](https://ngff.openmicroscopy.org/specifications/0.6/index.html#labels-metadata) for more information.
 
 ```{r write_label_meta}
 ome_nuc_th <- ome_write(
   nuc_th,
   path = tempfile(fileext = ".ome.zarr"),
-  version = "0.4",
+  version = "0.6",
   scalefactors = c(2, 2, 3),
   storage_options = list(chunk_dim = c(64, 64)),
   type = "label",

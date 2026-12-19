@@ -61,7 +61,5 @@ test_that("read spatialdata elements", {
     expect_no_condition()
 
   expect_s3_class(x, "ome_zarr")
-  # This is a bit counterintuitive but spatialdata labels elements are encoded
-  # as multiscale image from an OME point of view.
-  expect_identical(attr(x, "type"), "image")
+  expect_identical(attr(x, "type"), "label")
 })

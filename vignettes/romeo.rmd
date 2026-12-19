@@ -149,7 +149,7 @@ the data directly from the S3 bucket without downloading it first:
 
 ```{r read_remote}
 x <- ome_read(
-  "https://uk1s3.embassy.ebi.ac.uk/idr/zarr/v0.4/idr0076A/10501752.zarr"
+  "https://livingobjects.ebi.ac.uk/idr/zarr/v0.4/idr0076A/10501752.zarr"
 )
 ```
 

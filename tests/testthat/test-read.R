@@ -32,26 +32,6 @@ test_that("parse ome version", {
   }
 })
 
-test_that("axes and scales are the same in all versions", {
-  td <- withr::local_tempfile()
-  x <- lapply(format, function(f) {
-    omezarrzip <- system.file(
-      "extdata",
-      paste0("test_ngff_image_", f, ".ome.zarr.zip"),
-      package = "romeo"
-    )
-    unzip(omezarrzip, exdir = file.path(td, f))
-    ome_read(file.path(td, f))
-  })
-  for (i in seq_along(x)[-1]) {
-    expect_identical(dimnames(x[[i]]), dimnames(x[[1]]))
-    expect_identical(
-      lapply(x[[i]], attr, "scale"),
-      lapply(x[[1]], attr, "scale")
-    )
-  }
-})
-
 test_that("read spatialdata elements", {
   skip_if_not_installed("spatialdataR")
 

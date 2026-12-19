@@ -43,7 +43,7 @@ NULL
   }
 
   # version meta
-  if (version == "0.5") {
+  if (version %in% c("0.5", "0.6")) {
     meta <- list(
       ome = c(meta, list(version = version))
     )

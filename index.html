@@ -67,11 +67,11 @@
 <div class="section level2">
 <h2 id="reading-ome-zarr-images">Reading OME-Zarr images<a class="anchor" aria-label="anchor" href="#reading-ome-zarr-images"></a>
 </h2>
-<p>This example shows how to read an OME-Zarr image of version 0.4. By default, data are read lazily using <code>ZarrArray</code>.</p>
+<p>This example shows how to read an OME-Zarr image of version 0.5. By default, data are read lazily using <code>ZarrArray</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://huber-group-embl.github.io/romeo/">romeo</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">utils</span><span class="op">)</span></span>
-<span><span class="va">omezarrzip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"test_ngff_image_v04.ome.zarr.zip"</span>, package <span class="op">=</span> <span class="st">"romeo"</span><span class="op">)</span></span>
+<span><span class="va">omezarrzip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"test_ngff_image_v05.ome.zarr.zip"</span>, package <span class="op">=</span> <span class="st">"romeo"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/unzip.html" class="external-link">unzip</a></span><span class="op">(</span><span class="va">omezarrzip</span>, exdir <span class="op">=</span> <span class="va">td</span><span class="op">)</span></span>
 <span></span>
@@ -96,7 +96,7 @@
 <div class="section level2">
 <h2 id="writing-ome-zarr-images">Writing OME-Zarr images<a class="anchor" aria-label="anchor" href="#writing-ome-zarr-images"></a>
 </h2>
-<p><strong>romeo</strong> is also capable of writing OME-Zarr images with respect to multiple OME-NGFF specifications (Versions 0.4 and 0.5). See <a href="https://ngff.openmicroscopy.org/specifications/" class="external-link">NGFF Specifications</a> for more information.</p>
+<p><strong>romeo</strong> is also capable of writing OME-Zarr images with respect to multiple OME-NGFF specifications (Versions 0.4, 0.5 and 0.6). See <a href="https://ngff.openmicroscopy.org/specifications/" class="external-link">NGFF Specifications</a> for more information.</p>
 <p>We use <code>ome_write</code> to write image (or label) pyramids with custom scaling. Here, <code>scalefactors</code> argument specifies the relative scale factor of each space layer (x, y and z dimensions) to the previous layer, e.g. <code>scalefactors = c(2,2,3)</code> generates four layers with scales 1, 2, 4, and 12.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/aoles/EBImage" class="external-link">EBImage</a></span><span class="op">)</span></span>
@@ -105,7 +105,7 @@
 <span></span>
 <span><span class="va">ome_img</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ome_write.html">ome_write</a></span><span class="op">(</span><span class="va">img</span>,</span>
 <span>                     path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".ome.zarr"</span><span class="op">)</span>,</span>
-<span>                     version <span class="op">=</span> <span class="st">"0.4"</span>,</span>
+<span>                     version <span class="op">=</span> <span class="st">"0.6"</span>,</span>
 <span>                     scalefactors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>,<span class="fl">2</span>,<span class="fl">3</span><span class="op">)</span>,</span>
 <span>                     storage_options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>chunk_dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">64</span>,<span class="fl">64</span>,<span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ome_img</span><span class="op">)</span></span>

@@ -119,9 +119,9 @@ these arrays, such as scales, annotations and coordinate spaces (Figure
 specifications</a> (Versions 0.4, 0.5, 0.6, etc.) and <a href="https://zarr-specs.readthedocs.io/en/latest/specs.html" class="external-link">Zarr
 formats</a> (Versions 2 or 3). Currently, <em><a href="https://bioconductor.org/packages/3.25/romeo" class="external-link">romeo</a></em>
 provides utilities for manipulating OME-Zarr datasets using NGFF
-versions 0.4 and 0.5, as well as limited support for the transitional
-version 0.5-dev-spatialdata. The current released version of the
-OME-Zarr specification is 0.5. See <a href="https://ngff.openmicroscopy.org/specifications" class="external-link">https://ngff.openmicroscopy.org/specifications</a>
+versions 0.4, 0.5 and 0.6, as well as limited support for the
+transitional version 0.5-dev-spatialdata. The current released version
+of the OME-Zarr specification is 0.6. See <a href="https://ngff.openmicroscopy.org/specifications" class="external-link">https://ngff.openmicroscopy.org/specifications</a>
 for more information.</p>
 <div style="display: grid; grid-template-columns: 200px min-content 1fr; grid-column-gap: 10px;">
 <div>
@@ -195,14 +195,14 @@ so:</p>
 image. By default, data are read lazily using <code>ZarrArray</code>.
 Here, the <code><a href="../reference/ome_read.html">ome_read()</a></code> function first validates that the
 attributes of the OME-Zarr image comply with the relevant OME-NGFF
-specifications (version 0.4 in this example). If valid, it proceeds to
+specifications (version 0.5 in this example). If valid, it proceeds to
 read the data as a multi-scale <code>ome_zarr</code> object.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://huber-group-embl.github.io/romeo/">romeo</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">utils</span><span class="op">)</span></span>
 <span><span class="va">omezarrzip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
 <span>  <span class="st">"extdata"</span>,</span>
-<span>  <span class="st">"test_ngff_image_v04.ome.zarr.zip"</span>,</span>
+<span>  <span class="st">"test_ngff_image_v05.ome.zarr.zip"</span>,</span>
 <span>  package <span class="op">=</span> <span class="st">"romeo"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu">withr</span><span class="fu">::</span><span class="fu"><a href="https://withr.r-lib.org/reference/with_tempfile.html" class="external-link">local_tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".ome.zarr"</span><span class="op">)</span></span>
@@ -248,17 +248,18 @@ under the <code>labels</code> group.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">omezarrzip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
 <span>  <span class="st">"extdata"</span>,</span>
-<span>  <span class="st">"test_ngff_image_v04.ome.zarr.zip"</span>,</span>
+<span>  <span class="st">"test_ngff_image_v05.ome.zarr.zip"</span>,</span>
 <span>  package <span class="op">=</span> <span class="st">"romeo"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu">withr</span><span class="fu">::</span><span class="fu"><a href="https://withr.r-lib.org/reference/with_tempfile.html" class="external-link">local_tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".ome.zarr"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/unzip.html" class="external-link">unzip</a></span><span class="op">(</span><span class="va">omezarrzip</span>, exdir <span class="op">=</span> <span class="va">td</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "labels" "s0"     "s1"     "s2"     "s3"     "s4"</span></span></code></pre>
+<pre><code><span><span class="co">## [1] "labels"    "s0"        "s1"        "s2"        "s3"        "s4"       </span></span>
+<span><span class="co">## [7] "zarr.json"</span></span></code></pre>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">td</span>, <span class="st">"labels"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "blobs"</span></span></code></pre>
+<pre><code><span><span class="co">## [1] "blobs"     "zarr.json"</span></span></code></pre>
 <p>Once located the path of the label pyramid within the OME-Zarr file,
 we can use <em><a href="https://bioconductor.org/packages/3.25/romeo" class="external-link">romeo</a></em> again
 to read these labels as <code>ome_zarr</code> objects.</p>
@@ -328,9 +329,10 @@ package) as input.</p>
 <span><span class="co">## [4,] 0.4196078 0.4196078 0.4235294 0.4235294 0.4235294 0.4235294</span></span>
 <span><span class="co">## [5,] 0.4235294 0.4235294 0.4274510 0.4274510 0.4274510 0.4274510</span></span></code></pre>
 <p>Currently, <em><a href="https://bioconductor.org/packages/3.25/romeo" class="external-link">romeo</a></em>
-supports the two most recent OME-NGFF specs, Versions 0.4 and 0.5,
-corresponding to Zarr formats v2 and v3, respectively. When writing the
-pyramid, we define the version, e.g. <a href="https://ngff.openmicroscopy.org/specifications/0.4/index.html" class="external-link">0.4</a>,
+supports the three most recent OME-NGFF specs, Versions 0.4, 0.5 and
+0.6, where version 0.4 corresponds to Zarr format v2 and versions 0.5
+and 0.6 to Zarr format v3. When writing the pyramid, we define the
+version, e.g. <a href="https://ngff.openmicroscopy.org/specifications/0.6/index.html" class="external-link">0.6</a>,
 and also the image axes, e.g. <code>c("x", "y", "c")</code>, whose order
 and length should match the <code>Image</code> object.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
@@ -338,7 +340,7 @@ and length should match the <code>Image</code> object.</p>
 <span>  <span class="va">img</span>,</span>
 <span>  path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".ome.zarr"</span><span class="op">)</span>,</span>
 <span>  axes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"c"</span><span class="op">)</span>,</span>
-<span>  version <span class="op">=</span> <span class="st">"0.4"</span>,</span>
+<span>  version <span class="op">=</span> <span class="st">"0.6"</span>,</span>
 <span>  storage_options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>chunk_dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">64</span>, <span class="fl">64</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ome_img</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
@@ -355,7 +357,7 @@ layer.</p>
 <span>  <span class="va">img</span>,</span>
 <span>  path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".ome.zarr"</span><span class="op">)</span>,</span>
 <span>  axes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"c"</span><span class="op">)</span>,</span>
-<span>  version <span class="op">=</span> <span class="st">"0.5"</span>,</span>
+<span>  version <span class="op">=</span> <span class="st">"0.6"</span>,</span>
 <span>  scalefactors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  storage_options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>chunk_dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">64</span>, <span class="fl">64</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -389,13 +391,13 @@ create our own label data using <em><a href="https://bioconductor.org/packages/3
 <span><span class="co">## [5,] FALSE FALSE FALSE FALSE FALSE FALSE</span></span></code></pre>
 <p>We can now write the label pyramid. The arguments are similar to
 those used for writing image pyramids, but when
-<code>type = "label"</code> is specified, <a href="https://ngff.openmicroscopy.org/specifications/0.4/index.html#labels-metadata" class="external-link">OME-NGFF
+<code>type = "label"</code> is specified, <a href="https://ngff.openmicroscopy.org/specifications/0.6/index.html#labels-metadata" class="external-link">OME-NGFF
 label specifications</a> is used to write the Zarr attributes.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ome_nuc_th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_write.html">ome_write</a></span><span class="op">(</span></span>
 <span>  <span class="va">nuc_th</span>,</span>
 <span>  path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".ome.zarr"</span><span class="op">)</span>,</span>
-<span>  version <span class="op">=</span> <span class="st">"0.4"</span>,</span>
+<span>  version <span class="op">=</span> <span class="st">"0.6"</span>,</span>
 <span>  scalefactors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  storage_options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>chunk_dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">64</span>, <span class="fl">64</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"label"</span></span>
@@ -411,20 +413,20 @@ the image.</p>
 <span><span class="va">ome_nuc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_write.html">ome_write</a></span><span class="op">(</span></span>
 <span>  <span class="va">nuc</span>,</span>
 <span>  path <span class="op">=</span> <span class="va">td</span>,</span>
-<span>  version <span class="op">=</span> <span class="st">"0.4"</span>,</span>
+<span>  version <span class="op">=</span> <span class="st">"0.6"</span>,</span>
 <span>  storage_options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>chunk_dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">64</span>, <span class="fl">64</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ome_nuc_th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_write.html">ome_write</a></span><span class="op">(</span></span>
 <span>  <span class="va">nuc_th</span>,</span>
 <span>  path <span class="op">=</span> <span class="va">td</span>,</span>
-<span>  version <span class="op">=</span> <span class="st">"0.4"</span>,</span>
+<span>  version <span class="op">=</span> <span class="st">"0.6"</span>,</span>
 <span>  scalefactors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  storage_options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>chunk_dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">64</span>, <span class="fl">64</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"label"</span>,</span>
 <span>  label_name <span class="op">=</span> <span class="st">"blobs"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## An image pyramid was found at '/tmp/RtmpQ56CEk/file1bb95fc62e55.ome.zarr', writing labels to 'labels/blobs'</span></span></code></pre>
+<pre><code><span><span class="co">## An image pyramid was found at '/tmp/RtmpQBQD4O/file1b1e6a684ae4.ome.zarr', writing labels to 'labels/blobs'</span></span></code></pre>
 <p>We can now visualize both the image and its corresponding labels side
 by side.</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
@@ -434,13 +436,13 @@ by side.</p>
 <p><img src="romeo_files/figure-html/write_image_label_plot-1.png" class="r-plt" alt="" width="700"></p>
 <p>Additional metadata information about labels can also be provided
 using the <code>label_metadata</code> argument, e.g. colors, properties
-etc. See <a href="https://ngff.openmicroscopy.org/specifications/0.4/index.html#image-label-metadata" class="external-link">OME-NGFF
+etc. See <a href="https://ngff.openmicroscopy.org/specifications/0.6/index.html#labels-metadata" class="external-link">OME-NGFF
 image-label specifications</a> for more information.</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ome_nuc_th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_write.html">ome_write</a></span><span class="op">(</span></span>
 <span>  <span class="va">nuc_th</span>,</span>
 <span>  path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".ome.zarr"</span><span class="op">)</span>,</span>
-<span>  version <span class="op">=</span> <span class="st">"0.4"</span>,</span>
+<span>  version <span class="op">=</span> <span class="st">"0.6"</span>,</span>
 <span>  scalefactors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  storage_options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>chunk_dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">64</span>, <span class="fl">64</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"label"</span>,</span>

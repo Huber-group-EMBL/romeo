@@ -48,10 +48,10 @@ specifications](https://ngff.openmicroscopy.org/specifications/index.html#)
 formats](https://zarr-specs.readthedocs.io/en/latest/specs.html)
 (Versions 2 or 3). Currently,
 *[romeo](https://bioconductor.org/packages/3.25/romeo)* provides
-utilities for manipulating OME-Zarr datasets using NGFF versions 0.4 and
-0.5, as well as limited support for the transitional version
+utilities for manipulating OME-Zarr datasets using NGFF versions 0.4,
+0.5 and 0.6, as well as limited support for the transitional version
 0.5-dev-spatialdata. The current released version of the OME-Zarr
-specification is 0.5. See
+specification is 0.6. See
 <https://ngff.openmicroscopy.org/specifications> for more information.
 
 ![](chunks.svg)
@@ -120,7 +120,7 @@ This is a basic example which shows you how to read an OME-Zarr image.
 By default, data are read lazily using `ZarrArray`. Here, the
 [`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md)
 function first validates that the attributes of the OME-Zarr image
-comply with the relevant OME-NGFF specifications (version 0.4 in this
+comply with the relevant OME-NGFF specifications (version 0.5 in this
 example). If valid, it proceeds to read the data as a multi-scale
 `ome_zarr` object.
 
@@ -130,7 +130,7 @@ library(romeo)
 library(utils)
 omezarrzip <- system.file(
   "extdata",
-  "test_ngff_image_v04.ome.zarr.zip",
+  "test_ngff_image_v05.ome.zarr.zip",
   package = "romeo"
 )
 td <- withr::local_tempfile(fileext = ".ome.zarr")
@@ -190,7 +190,7 @@ levels for the original image. Each label has its own group under the
 
 omezarrzip <- system.file(
   "extdata",
-  "test_ngff_image_v04.ome.zarr.zip",
+  "test_ngff_image_v05.ome.zarr.zip",
   package = "romeo"
 )
 td <- withr::local_tempfile(fileext = ".ome.zarr")
@@ -199,14 +199,15 @@ unzip(omezarrzip, exdir = td)
 list.files(td)
 ```
 
-    ## [1] "labels" "s0"     "s1"     "s2"     "s3"     "s4"
+    ## [1] "labels"    "s0"        "s1"        "s2"        "s3"        "s4"       
+    ## [7] "zarr.json"
 
 ``` r
 
 list.files(file.path(td, "labels"))
 ```
 
-    ## [1] "blobs"
+    ## [1] "blobs"     "zarr.json"
 
 Once located the path of the label pyramid within the OME-Zarr file, we
 can use *[romeo](https://bioconductor.org/packages/3.25/romeo)* again to
@@ -299,10 +300,11 @@ img
     ## [5,] 0.4235294 0.4235294 0.4274510 0.4274510 0.4274510 0.4274510
 
 Currently, *[romeo](https://bioconductor.org/packages/3.25/romeo)*
-supports the two most recent OME-NGFF specs, Versions 0.4 and 0.5,
-corresponding to Zarr formats v2 and v3, respectively. When writing the
-pyramid, we define the version,
-e.g. [0.4](https://ngff.openmicroscopy.org/specifications/0.4/index.html),
+supports the three most recent OME-NGFF specs, Versions 0.4, 0.5 and
+0.6, where version 0.4 corresponds to Zarr format v2 and versions 0.5
+and 0.6 to Zarr format v3. When writing the pyramid, we define the
+version,
+e.g. [0.6](https://ngff.openmicroscopy.org/specifications/0.6/index.html),
 and also the image axes, e.g. `c("x", "y", "c")`, whose order and length
 should match the `Image` object.
 
@@ -312,7 +314,7 @@ ome_img <- ome_write(
   img,
   path = tempfile(fileext = ".ome.zarr"),
   axes = c("x", "y", "c"),
-  version = "0.4",
+  version = "0.6",
   storage_options = list(chunk_dim = c(64, 64, 1))
 )
 plot(ome_img, 1)
@@ -334,7 +336,7 @@ ome_img <- ome_write(
   img,
   path = tempfile(fileext = ".ome.zarr"),
   axes = c("x", "y", "c"),
-  version = "0.5",
+  version = "0.6",
   scalefactors = c(2, 2, 3),
   storage_options = list(chunk_dim = c(64, 64, 1))
 )
@@ -375,7 +377,7 @@ nuc_th
 We can now write the label pyramid. The arguments are similar to those
 used for writing image pyramids, but when `type = "label"` is specified,
 [OME-NGFF label
-specifications](https://ngff.openmicroscopy.org/specifications/0.4/index.html#labels-metadata)
+specifications](https://ngff.openmicroscopy.org/specifications/0.6/index.html#labels-metadata)
 is used to write the Zarr attributes.
 
 ``` r
@@ -383,7 +385,7 @@ is used to write the Zarr attributes.
 ome_nuc_th <- ome_write(
   nuc_th,
   path = tempfile(fileext = ".ome.zarr"),
-  version = "0.4",
+  version = "0.6",
   scalefactors = c(2, 2, 3),
   storage_options = list(chunk_dim = c(64, 64)),
   type = "label"
@@ -403,14 +405,14 @@ td <- tempfile(fileext = ".ome.zarr")
 ome_nuc <- ome_write(
   nuc,
   path = td,
-  version = "0.4",
+  version = "0.6",
   storage_options = list(chunk_dim = c(64, 64))
 )
 
 ome_nuc_th <- ome_write(
   nuc_th,
   path = td,
-  version = "0.4",
+  version = "0.6",
   scalefactors = c(2, 2, 3),
   storage_options = list(chunk_dim = c(64, 64)),
   type = "label",
@@ -418,7 +420,7 @@ ome_nuc_th <- ome_write(
 )
 ```
 
-    ## An image pyramid was found at '/tmp/RtmpQ56CEk/file1bb95fc62e55.ome.zarr', writing labels to 'labels/blobs'
+    ## An image pyramid was found at '/tmp/RtmpQBQD4O/file1b1e6a684ae4.ome.zarr', writing labels to 'labels/blobs'
 
 We can now visualize both the image and its corresponding labels side by
 side.
@@ -435,7 +437,7 @@ plot(ome_nuc_th, 3)
 Additional metadata information about labels can also be provided using
 the `label_metadata` argument, e.g. colors, properties etc. See
 [OME-NGFF image-label
-specifications](https://ngff.openmicroscopy.org/specifications/0.4/index.html#image-label-metadata)
+specifications](https://ngff.openmicroscopy.org/specifications/0.6/index.html#labels-metadata)
 for more information.
 
 ``` r
@@ -443,7 +445,7 @@ for more information.
 ome_nuc_th <- ome_write(
   nuc_th,
   path = tempfile(fileext = ".ome.zarr"),
-  version = "0.4",
+  version = "0.6",
   scalefactors = c(2, 2, 3),
   storage_options = list(chunk_dim = c(64, 64)),
   type = "label",

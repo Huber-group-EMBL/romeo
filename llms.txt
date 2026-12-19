@@ -30,14 +30,14 @@ pak::pak("Huber-group-EMBL/romeo")
 
 ## Reading OME-Zarr images
 
-This example shows how to read an OME-Zarr image of version 0.4. By
+This example shows how to read an OME-Zarr image of version 0.5. By
 default, data are read lazily using `ZarrArray`.
 
 ``` r
 
 library(romeo)
 library(utils)
-omezarrzip <- system.file("extdata", "test_ngff_image_v04.ome.zarr.zip", package = "romeo")
+omezarrzip <- system.file("extdata", "test_ngff_image_v05.ome.zarr.zip", package = "romeo")
 dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)
 
@@ -71,7 +71,7 @@ x <- ome_read(
 ## Writing OME-Zarr images
 
 **romeo** is also capable of writing OME-Zarr images with respect to
-multiple OME-NGFF specifications (Versions 0.4 and 0.5). See [NGFF
+multiple OME-NGFF specifications (Versions 0.4, 0.5 and 0.6). See [NGFF
 Specifications](https://ngff.openmicroscopy.org/specifications/) for
 more information.
 
@@ -89,7 +89,7 @@ img <- readImage(img_file)
 
 ome_img <- ome_write(img,
                      path = tempfile(fileext = ".ome.zarr"),
-                     version = "0.4",
+                     version = "0.6",
                      scalefactors = c(2,2,3),
                      storage_options = list(chunk_dim = c(64,64,1)))
 plot(ome_img)

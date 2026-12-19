@@ -56,7 +56,7 @@ setGeneric(
     path = "/",
     axes = NULL,
     scalefactors = c(2, 2, 2, 2),
-    version = c("0.5", "0.4"),
+    version = c("0.5", "0.4", "0.6"),
     storage_options = NULL,
     type = c("image", "label"),
     label_name = NULL,
@@ -134,7 +134,7 @@ setMethod(
   path = "/",
   axes = NULL,
   scalefactors = c(2, 2, 2, 2),
-  version = c("0.5", "0.4"),
+  version = c("0.5", "0.4", "0.6"),
   storage_options = NULL,
   type = c("image", "label"),
   label_name = NULL,
@@ -293,7 +293,7 @@ setMethod(
   # TODO: how can we do this optimal for each scale/layer
   for (i in seq_along(pyramid)) {
     image <- pyramid[[i]]
-    if (version == "0.5") {
+    if (version %in% c("0.5", "0.6")) {
       dimnames(image) <- setNames(
         vector("list", length(axes)),
         axes

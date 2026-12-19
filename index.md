@@ -48,7 +48,7 @@ plot(x, 1)
 ![](reference/figures/README-read-1.png)
 
 For remote OME-Zarr files, you can use the
-[`paws.storage::s3`](https://paws-r.r-universe.dev/paws.storage/reference/s3.html)
+[`paws.storage::s3`](https://rdrr.io/pkg/paws.storage/man/s3.html)
 client to read the data directly from the S3 bucket without downloading
 it first:
 
@@ -59,11 +59,11 @@ s3_client <- paws.storage::s3(
   config = list(
     credentials = list(anonymous = TRUE),
     region = "auto",
-    endpoint = "https://uk1s3.embassy.ebi.ac.uk"
+    endpoint = "https://livingobjects.ebi.ac.uk"
   )
 )
 x <- ome_read(
-  "https://uk1s3.embassy.ebi.ac.uk/idr/zarr/v0.4/idr0076A/10501752.zarr", 
+  "https://livingobjects.ebi.ac.uk/idr/zarr/v0.4/idr0076A/10501752.zarr", 
   s3_client = s3_client,
 )
 ```

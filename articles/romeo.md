@@ -4,18 +4,18 @@
 
 ### romeo
 
-*[romeo](https://bioconductor.org/packages/3.24/romeo)* is a minimal R
+*[romeo](https://bioconductor.org/packages/3.25/romeo)* is a minimal R
 package that provides tools to read, validate, and write multiscale
 images and labels (regions, segmentation masks, etc.) stored as
 **OME-Zarr** files.
 
 The package uses the
-*[Rarr](https://bioconductor.org/packages/3.24/Rarr)* package to
+*[Rarr](https://bioconductor.org/packages/3.25/Rarr)* package to
 manipulate images stored as Zarr datasets and OME-Zarr metadata while
-the *[ZarrArray](https://bioconductor.org/packages/3.24/ZarrArray)*
+the *[ZarrArray](https://bioconductor.org/packages/3.25/ZarrArray)*
 package is used to lazily read larger-than-memory images.
 
-*[romeo](https://bioconductor.org/packages/3.24/romeo)* realizes these
+*[romeo](https://bioconductor.org/packages/3.25/romeo)* realizes these
 Zarr-backed images (or labels) as objects of an `ome_zarr` class where a
 number of methods are available to manipulate these images as
 traditional arrays. These are, for example, subsetting or slicing the
@@ -47,7 +47,7 @@ specifications](https://ngff.openmicroscopy.org/specifications/index.html#)
 (Versions 0.4, 0.5, 0.6, etc.) and [Zarr
 formats](https://zarr-specs.readthedocs.io/en/latest/specs.html)
 (Versions 2 or 3). Currently,
-*[romeo](https://bioconductor.org/packages/3.24/romeo)* provides
+*[romeo](https://bioconductor.org/packages/3.25/romeo)* provides
 utilities for manipulating OME-Zarr datasets using NGFF versions 0.4 and
 0.5, as well as limited support for the transitional version
 0.5-dev-spatialdata. The current released version of the OME-Zarr
@@ -104,7 +104,7 @@ specification is 0.5. See
 ## Installation
 
 You can install the development version of
-*[romeo](https://bioconductor.org/packages/3.24/romeo)* like so:
+*[romeo](https://bioconductor.org/packages/3.25/romeo)* like so:
 
 ``` r
 
@@ -209,7 +209,7 @@ list.files(file.path(td, "labels"))
     ## [1] "blobs"
 
 Once located the path of the label pyramid within the OME-Zarr file, we
-can use *[romeo](https://bioconductor.org/packages/3.24/romeo)* again to
+can use *[romeo](https://bioconductor.org/packages/3.25/romeo)* again to
 read these labels as `ome_zarr` objects.
 
 ``` r
@@ -230,7 +230,7 @@ first:
 ``` r
 
 x <- ome_read(
-  "https://uk1s3.embassy.ebi.ac.uk/idr/zarr/v0.4/idr0076A/10501752.zarr"
+  "https://livingobjects.ebi.ac.uk/idr/zarr/v0.4/idr0076A/10501752.zarr"
 )
 ```
 
@@ -263,7 +263,7 @@ plot(x[1:2, 1:50, 1:50])
 
 ### Images
 
-*[romeo](https://bioconductor.org/packages/3.24/romeo)* provides
+*[romeo](https://bioconductor.org/packages/3.25/romeo)* provides
 extensive utilities for writing OME-Zarr images compatible with multiple
 [OME-NGFF
 specifications](https://ngff.openmicroscopy.org/specifications/index.html#).
@@ -271,7 +271,7 @@ specifications](https://ngff.openmicroscopy.org/specifications/index.html#).
 Here,
 [`ome_write()`](https://huber-group-embl.github.io/romeo/reference/ome_write.md)
 function accepts objects of `Image` class (from
-*[EBImage](https://bioconductor.org/packages/3.24/EBImage)* package) as
+*[EBImage](https://bioconductor.org/packages/3.25/EBImage)* package) as
 input.
 
 ``` r
@@ -298,7 +298,7 @@ img
     ## [4,] 0.4196078 0.4196078 0.4235294 0.4235294 0.4235294 0.4235294
     ## [5,] 0.4235294 0.4235294 0.4274510 0.4274510 0.4274510 0.4274510
 
-Currently, *[romeo](https://bioconductor.org/packages/3.24/romeo)*
+Currently, *[romeo](https://bioconductor.org/packages/3.25/romeo)*
 supports the two most recent OME-NGFF specs, Versions 0.4 and 0.5,
 corresponding to Zarr formats v2 and v3, respectively. When writing the
 pyramid, we define the version,
@@ -344,7 +344,7 @@ ome_img <- ome_write(
 
 OME-Zarr label pyramids can be generated in the same way. We first
 create our own label data using
-*[EBImage](https://bioconductor.org/packages/3.24/EBImage)*.
+*[EBImage](https://bioconductor.org/packages/3.25/EBImage)*.
 
 ``` r
 
@@ -418,7 +418,7 @@ ome_nuc_th <- ome_write(
 )
 ```
 
-    ## An image pyramid was found at '/tmp/RtmpF5ueNz/file1c4012d23ec7.ome.zarr', writing labels to 'labels/blobs'
+    ## An image pyramid was found at '/tmp/Rtmp8eagpm/file5e3f424cbd1b.ome.zarr', writing labels to 'labels/blobs'
 
 We can now visualize both the image and its corresponding labels side by
 side.
@@ -465,13 +465,13 @@ ome_nuc_th <- ome_write(
 
 ### Session info
 
-    ## R Under development (unstable) (2026-10-05 r90641)
+    ## R Under development (unstable) (2026-12-17 r91109)
     ## Platform: x86_64-pc-linux-gnu
-    ## Running under: Ubuntu 24.04.5 LTS
+    ## Running under: Ubuntu 26.04.1 LTS
     ## 
     ## Matrix products: default
     ## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-    ## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+    ## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
     ## 
     ## locale:
     ##  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -486,29 +486,29 @@ ome_nuc_th <- ome_write(
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] EBImage_4.55.2   romeo_0.99.2     BiocStyle_2.41.0
+    ## [1] EBImage_4.57.0   romeo_0.99.2     BiocStyle_2.43.1
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] xfun_0.61             bslib_0.12.0          httr2_1.3.0          
+    ##  [1] xfun_0.64             bslib_0.12.0          httr2_1.3.0          
     ##  [4] htmlwidgets_1.6.4     lattice_0.23-1        tools_4.7.0          
     ##  [7] bitops_1.1-0          generics_0.1.4        stats4_4.7.0         
-    ## [10] curl_8.0.0            paws.common_0.9.0     R.oo_1.27.1          
-    ## [13] Matrix_1.7-6          desc_1.4.3            S4Vectors_0.51.10    
-    ## [16] lifecycle_1.0.5       compiler_4.7.0        textshaping_1.0.5    
-    ## [19] tiff_0.1-12           htmltools_0.5.9       sass_0.4.10          
+    ## [10] curl_8.3.0            paws.common_0.9.0     R.oo_1.27.1          
+    ## [13] Matrix_1.7-8          desc_1.4.3            S4Vectors_0.53.1     
+    ## [16] lifecycle_1.0.5       compiler_4.7.0        textshaping_1.1.0    
+    ## [19] tiff_0.1-12           htmltools_0.5.9       sass_0.5.0           
     ## [22] RCurl_1.98-1.20       yaml_2.3.12           pkgdown_2.2.1        
     ## [25] crayon_1.5.3          jquerylib_0.1.4       R.utils_2.13.0       
-    ## [28] grumpy_0.1.1          cachem_1.1.0          DelayedArray_0.39.8  
+    ## [28] grumpy_1.0.0          cachem_1.1.0          DelayedArray_0.41.1  
     ## [31] jsonvalidate_1.5.0    abind_1.4-8           locfit_1.5-9.12      
-    ## [34] digest_0.6.39         paws.storage_0.10.0   bookdown_0.48        
+    ## [34] digest_0.6.39         paws.storage_0.11.0   bookdown_0.48        
     ## [37] fastmap_1.2.0         grid_4.7.0            cli_3.6.6            
-    ## [40] SparseArray_1.13.4    Rarr_2.1.43           magrittr_2.0.5       
-    ## [43] S4Arrays_1.13.2       withr_3.0.3           rmarkdown_2.32       
-    ## [46] XVector_0.53.0        matrixStats_1.5.0     fftwtools_0.9-11     
-    ## [49] jpeg_0.1-11           otel_0.2.0            ragg_1.5.2           
+    ## [40] SparseArray_1.15.0    Rarr_2.3.18           magrittr_2.0.5       
+    ## [43] S4Arrays_1.15.5       withr_3.0.3           rmarkdown_2.32       
+    ## [46] XVector_0.55.0        matrixStats_1.6.0     fftwtools_0.9-11     
+    ## [49] jpeg_0.1-12           otel_0.3.0            ragg_1.6.0           
     ## [52] png_0.1-9             R.methodsS3_1.8.2     evaluate_1.0.5       
-    ## [55] knitr_1.52            IRanges_2.47.5        V8_8.2.0             
+    ## [55] knitr_1.52            IRanges_2.49.0        V8_8.3.0             
     ## [58] rlang_1.3.0           Rcpp_1.1.2            glue_1.8.1           
-    ## [61] ZarrArray_1.1.7       BiocManager_1.30.27   xml2_1.6.0           
-    ## [64] BiocGenerics_0.59.12  jsonlite_2.0.0        R6_2.6.1             
-    ## [67] MatrixGenerics_1.25.0 systemfonts_1.3.2     fs_2.1.0
+    ## [61] ZarrArray_1.3.1       BiocManager_1.30.28   BiocGenerics_0.61.1  
+    ## [64] jsonlite_2.0.0        R6_2.6.1              MatrixGenerics_1.27.0
+    ## [67] systemfonts_1.3.6     fs_2.1.0

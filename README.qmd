@@ -65,11 +65,11 @@ s3_client <- paws.storage::s3(
   config = list(
     credentials = list(anonymous = TRUE),
     region = "auto",
-    endpoint = "https://uk1s3.embassy.ebi.ac.uk"
+    endpoint = "https://livingobjects.ebi.ac.uk"
   )
 )
 x <- ome_read(
-  "https://uk1s3.embassy.ebi.ac.uk/idr/zarr/v0.4/idr0076A/10501752.zarr", 
+  "https://livingobjects.ebi.ac.uk/idr/zarr/v0.4/idr0076A/10501752.zarr",
   s3_client = s3_client,
 )
 ```

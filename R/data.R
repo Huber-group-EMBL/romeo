@@ -15,4 +15,4 @@
 #' image are transformed to. The specification does not prescribe a name.
 #'
 #' @noRd
-.INTRINSIC_CS <- "physical"
+.INTRINSIC_CS <- "intrinsic"

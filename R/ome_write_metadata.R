@@ -26,8 +26,10 @@ NULL
     meta[["axes"]] <- .make_axes_meta(axes)
   }
 
-  # coordinate transformations
-  meta[["coordinateTransformations"]] <- .make_empty_ct(axes)
+  # coordinate transformations (from 0.6, only the ones of the datasets)
+  if (version != "0.6") {
+    meta[["coordinateTransformations"]] <- .make_empty_ct(axes)
+  }
 
   # datasets
   meta[["datasets"]] <- .make_datasets(scalefactors, axes, version)
@@ -64,8 +66,8 @@ NULL
 
 .write_label_group_metadata <- function(path, name, version) {
   meta <- list(labels = list(name))
-  if (version == "0.5") {
-    meta <- list(ome = meta)
+  if (version %in% c("0.5", "0.6")) {
+    meta <- list(ome = c(list(version = version), meta))
   }
   Rarr::write_zarr_attributes(
     file.path(path, "labels"),
@@ -75,8 +77,14 @@ NULL
 }
 
 .make_label_metadata <- function(label_metadata, version) {
-  # add image-label
-  meta <- list(`image-label` = list(version = version))
+  # add image-label (the version is in it up to 0.4, and in ome from 0.5)
+  meta <- list(
+    `image-label` = if (version == "0.4") {
+      list(version = version)
+    } else {
+      setNames(list(), character(0))
+    }
+  )
 
   if (is.null(label_metadata)) {
     return(meta)

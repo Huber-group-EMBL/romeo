@@ -30,7 +30,7 @@ NULL
   meta[["coordinateTransformations"]] <- .make_empty_ct(axes)
 
   # datasets
-  meta[["datasets"]] <- .make_datasets(scalefactors, axes)
+  meta[["datasets"]] <- .make_datasets(scalefactors, axes, version)
 
   # multiscales
   meta <- list(multiscales = list(meta))
@@ -239,24 +239,28 @@ NULL
   )
 }
 
-.make_datasets <- function(scalefactors, axes) {
+.make_datasets <- function(scalefactors, axes, version) {
   paths <- as.character(seq(0, length(scalefactors)))
   scalefactors <- c(1, cumprod(scalefactors))
   mapply(
     \(p, s) {
-      list(
-        coordinateTransformations = list(
-          list(
-            scale = vapply(
-              axes,
-              \(.) {
-                if (. %in% c("c", "t")) 1 else as.numeric(s)
-              },
-              numeric(1)
-            ),
-            type = "scale"
-          )
+      ct <- list(
+        scale = vapply(
+          axes,
+          \(.) {
+            if (. %in% c("c", "t")) 1 else as.numeric(s)
+          },
+          numeric(1)
         ),
+        type = "scale"
+      )
+      # from 0.6, a transformation maps the dataset to a coordinate system
+      if (version == "0.6") {
+        ct[["input"]] <- list(path = p)
+        ct[["output"]] <- list(name = .INTRINSIC_CS)
+      }
+      list(
+        coordinateTransformations = list(ct),
         path = p
       )
     },

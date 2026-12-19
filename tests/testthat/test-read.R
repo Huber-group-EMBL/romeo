@@ -37,7 +37,7 @@ test_that("read spatialdata elements", {
 
   blobs_image <- system.file(
     "extdata",
-    "blobs_v3.zarr",
+    "blobs.zarr",
     "images",
     "blobs_multiscale_image",
     package = "spatialdataR"
@@ -51,7 +51,7 @@ test_that("read spatialdata elements", {
 
   blobs_label <- system.file(
     "extdata",
-    "blobs_v3.zarr",
+    "blobs.zarr",
     "labels",
     "blobs_multiscale_labels",
     package = "spatialdataR"

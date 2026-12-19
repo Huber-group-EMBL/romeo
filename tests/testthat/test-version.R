@@ -2,7 +2,8 @@ library(utils)
 
 version <- c(
   "0.4" = "v04",
-  "0.5" = "v05"
+  "0.5" = "v05",
+  "0.6" = "v06"
 )
 
 test_that("parse ome version", {

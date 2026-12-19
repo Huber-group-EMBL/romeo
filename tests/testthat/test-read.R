@@ -5,8 +5,7 @@ library(withr)
 format <- c(
   "0.4" = "v04",
   "0.5" = "v05",
-  # FIXME: add "0.6" = "v06" when we can actually read it
-  NULL
+  "0.6" = "v06"
 )
 
 test_that("parse ome version", {

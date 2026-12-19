@@ -19,14 +19,20 @@ NULL
     meta[["version"]] <- version
   }
 
-  # axis
-  meta[["axes"]] <- .make_axes_meta(axes)
+  # axes (from 0.6, they are part of the coordinate systems)
+  if (version == "0.6") {
+    meta[["coordinateSystems"]] <- .make_coordinate_systems(axes)
+  } else {
+    meta[["axes"]] <- .make_axes_meta(axes)
+  }
 
-  # coordinate transformations
-  meta[["coordinateTransformations"]] <- .make_empty_ct(axes)
+  # coordinate transformations (from 0.6, only the ones of the datasets)
+  if (version != "0.6") {
+    meta[["coordinateTransformations"]] <- .make_empty_ct(axes)
+  }
 
   # datasets
-  meta[["datasets"]] <- .make_datasets(scalefactors, axes)
+  meta[["datasets"]] <- .make_datasets(scalefactors, axes, version)
 
   # multiscales
   meta <- list(multiscales = list(meta))
@@ -43,7 +49,7 @@ NULL
   }
 
   # version meta
-  if (version == "0.5") {
+  if (version %in% c("0.5", "0.6")) {
     meta <- list(
       ome = c(meta, list(version = version))
     )
@@ -60,8 +66,8 @@ NULL
 
 .write_label_group_metadata <- function(path, name, version) {
   meta <- list(labels = list(name))
-  if (version == "0.5") {
-    meta <- list(ome = meta)
+  if (version %in% c("0.5", "0.6")) {
+    meta <- list(ome = c(list(version = version), meta))
   }
   Rarr::write_zarr_attributes(
     file.path(path, "labels"),
@@ -71,8 +77,14 @@ NULL
 }
 
 .make_label_metadata <- function(label_metadata, version) {
-  # add image-label
-  meta <- list(`image-label` = list(version = version))
+  # add image-label (the version is in it up to 0.4, and in ome from 0.5)
+  meta <- list(
+    `image-label` = if (version == "0.4") {
+      list(version = version)
+    } else {
+      setNames(list(), character(0))
+    }
+  )
 
   if (is.null(label_metadata)) {
     return(meta)
@@ -226,24 +238,37 @@ NULL
   })
 }
 
-.make_datasets <- function(scalefactors, axes) {
+.make_coordinate_systems <- function(axes) {
+  list(
+    list(
+      name = .INTRINSIC_CS,
+      axes = .make_axes_meta(axes)
+    )
+  )
+}
+
+.make_datasets <- function(scalefactors, axes, version) {
   paths <- as.character(seq(0, length(scalefactors)))
   scalefactors <- c(1, cumprod(scalefactors))
   mapply(
     \(p, s) {
-      list(
-        coordinateTransformations = list(
-          list(
-            scale = vapply(
-              axes,
-              \(.) {
-                if (. %in% c("c", "t")) 1 else as.numeric(s)
-              },
-              numeric(1)
-            ),
-            type = "scale"
-          )
+      ct <- list(
+        scale = vapply(
+          axes,
+          \(.) {
+            if (. %in% c("c", "t")) 1 else as.numeric(s)
+          },
+          numeric(1)
         ),
+        type = "scale"
+      )
+      # from 0.6, a transformation maps the dataset to a coordinate system
+      if (version == "0.6") {
+        ct[["input"]] <- list(path = p)
+        ct[["output"]] <- list(name = .INTRINSIC_CS)
+      }
+      list(
+        coordinateTransformations = list(ct),
         path = p
       )
     },

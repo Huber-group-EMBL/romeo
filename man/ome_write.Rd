@@ -11,7 +11,7 @@ ome_write(
   path = "/",
   axes = NULL,
   scalefactors = c(2, 2, 2, 2),
-  version = c("0.5", "0.4"),
+  version = c("0.5", "0.4", "0.6"),
   storage_options = NULL,
   type = c("image", "label"),
   label_name = NULL,
@@ -23,7 +23,7 @@ ome_write(
   path = "/",
   axes = NULL,
   scalefactors = c(2, 2, 2, 2),
-  version = c("0.5", "0.4"),
+  version = c("0.5", "0.4", "0.6"),
   storage_options = NULL,
   type = c("image", "label"),
   label_name = NULL,
@@ -35,7 +35,7 @@ ome_write(
   path = "/",
   axes = NULL,
   scalefactors = c(2, 2, 2, 2),
-  version = c("0.5", "0.4"),
+  version = c("0.5", "0.4", "0.6"),
   storage_options = NULL,
   type = c("image", "label"),
   label_name = NULL,
@@ -56,7 +56,7 @@ Importantly, each scale factor is relative to the previous scale factor.
 For example, if the scale factors are c(2, 2, 2), the returned multiscale
 image will have 4 scales.}
 
-\item{version}{OME-Zarr version (0.4 or 0.5), lower versions are not
+\item{version}{OME-Zarr version (0.4, 0.5 or 0.6), lower versions are not
 supported for writing.}
 
 \item{storage_options}{a list of storage options for the zarr array
@@ -84,7 +84,7 @@ td <- tempfile(fileext = ".ome.zarr")
 # write image pyramid
 ome_nuc <- ome_write(nuc,
                      path = td,
-                     version = "0.4",
+                     version = "0.6",
                      storage_options = list(chunk_dim = c(64,64)))
 
 # nuclei segmentation using otsu's method
@@ -93,7 +93,7 @@ nuc_th = nuc > otsu(nuc)
 # write label pyramid
 ome_nuc_th <- ome_write(nuc_th,
                         path = td,
-                        version = "0.4",
+                        version = "0.6",
                         scalefactors = c(2,2,3),
                         storage_options = list(chunk_dim = c(64,64)),
                         label_name = "nuclei_segmentation",

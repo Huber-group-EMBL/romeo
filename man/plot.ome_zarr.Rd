@@ -22,7 +22,7 @@ Plot an \code{ome_zarr} object.
 }
 \examples{
 omezarrzip <- system.file("extdata",
-                          "test_ngff_image_v04.ome.zarr.zip",
+                          "test_ngff_image_v05.ome.zarr.zip",
                           package = "romeo")
 dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)

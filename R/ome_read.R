@@ -60,9 +60,7 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
       img
     },
     x,
-    lapply(scales$datasets, function(x) {
-      unlist(x$coordinateTransformations[[1]]$scale)
-    }),
+    lapply(scales$datasets, .get_dataset_scale, n = length(dim_names)),
     SIMPLIFY = FALSE
   )
   class(x) <- "ome_zarr"

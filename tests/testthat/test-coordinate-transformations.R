@@ -2,15 +2,9 @@ library(utils)
 library(withr)
 
 test_that("coordinate transformations of an OME-Zarr file are listed", {
-  omezarrzip <- system.file(
-    "extdata",
-    "test_ngff_image_v06.ome.zarr.zip",
-    package = "romeo"
-  )
-  td <- withr::local_tempfile()
-  unzip(omezarrzip, exdir = td)
+  td <- local_example("0.6")
 
-  x <- ome_coordinate_transformations(td)
+  x <- ome_ct_info(td)
   expect_s3_class(x, "data.frame")
   expect_named(x, c("type", "input", "output"))
   expect_identical(
@@ -27,16 +21,10 @@ test_that("coordinate transformations of an OME-Zarr file are listed", {
 
 # the transformations of the datasets are not listed
 test_that("only transformations between coordinate systems are listed", {
-  omezarrzip <- system.file(
-    "extdata",
-    "test_ngff_image_v06.ome.zarr.zip",
-    package = "romeo"
-  )
-  td <- withr::local_tempfile()
-  unzip(omezarrzip, exdir = td)
+  td <- local_example("0.6")
 
   # labels
-  x <- ome_coordinate_transformations(file.path(td, "labels/blobs"))
+  x <- ome_ct_info(file.path(td, "labels/blobs"))
   expect_named(x, c("type", "input", "output"))
   expect_identical(nrow(x), 0L)
 
@@ -49,25 +37,18 @@ test_that("only transformations between coordinate systems are listed", {
     scalefactors = 2,
     storage_options = list(chunk_dim = c(16, 16))
   )
-  x <- ome_coordinate_transformations(td)
+  x <- ome_ct_info(td)
   expect_named(x, c("type", "input", "output"))
   expect_identical(nrow(x), 0L)
 })
 
 test_that("coordinate transformations require OME-NGFF 0.6", {
-  older <- c("0.4" = "v04", "0.5" = "v05")
-  for (i in seq_along(older)) {
-    omezarrzip <- system.file(
-      "extdata",
-      paste0("test_ngff_image_", older[i], ".ome.zarr.zip"),
-      package = "romeo"
-    )
-    td <- withr::local_tempfile()
-    unzip(omezarrzip, exdir = td)
+  for (version in c("0.4", "0.5")) {
+    td <- local_example(version)
 
     expect_error(
-      ome_coordinate_transformations(td),
-      paste0("require OME-NGFF 0.6, found version ", names(older)[i])
+      ome_ct_info(td),
+      paste0("require OME-NGFF 0.6, found version ", version)
     )
   }
 })
@@ -84,7 +65,7 @@ test_that("transformations of spatialdata elements are not supported yet", {
   )
   for (element in elements) {
     expect_error(
-      ome_coordinate_transformations(element),
+      ome_ct_info(element),
       "require OME-NGFF 0.6, found version 0.5-dev-spatialdata"
     )
   }

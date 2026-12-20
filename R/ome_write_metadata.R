@@ -79,7 +79,7 @@ NULL
 # From 0.6, the intrinsic coordinate system of an image is linked to the one of
 # its label (nested in `labels/<name>`) with an identity transformation.
 .write_label_link <- function(path, name) {
-  multiscale <- .read_multiscale_06(path)
+  multiscale <- .read_multiscale_metadata(path)
   label_path <- file.path("labels", name)
   link <- list(
     type = "identity",
@@ -189,6 +189,24 @@ NULL
 
   meta
 }
+
+#' @keywords internal
+.write_multiscale_metadata <- function(path, multiscale) {
+  group_attributes <- Rarr::read_zarr_attributes(path)
+  group_attributes[["ome"]][["multiscales"]][[1]] <- multiscale
+  zarr_version <- .set_zarr_format("0.6")
+  Rarr::write_zarr_attributes(
+    path,
+    list(ome = NULL),
+    zarr_version = zarr_version
+  )
+  Rarr::write_zarr_attributes(
+    path,
+    group_attributes,
+    zarr_version = zarr_version
+  )
+}
+
 
 # auxiliary ####
 

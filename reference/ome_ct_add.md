@@ -1,4 +1,4 @@
-# Add a coordinate transformation to an OME-Zarr file
+# Add a coordinate transformation to an OME-Zarr object
 
 Adds a transformation from an existing coordinate system (the `input`)
 to a new coordinate system (the `output`), which is created with the
@@ -8,15 +8,15 @@ metadata from OME-NGFF 0.6 onwards.
 ## Usage
 
 ``` r
-ome_ct_add(path, transformation, output, input = NULL)
+ome_ct_add(x, transformation, output, input = NULL)
 ```
 
 ## Arguments
 
-- path:
+- x:
 
-  Path to the OME-Zarr file. For the transformations of a label, use the
-  path of its group (`<path>/labels/<name>`).
+  An `ome_zarr` object, as returned by
+  [`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md).
 
 - transformation:
 
@@ -52,7 +52,13 @@ ome_ct_add(path, transformation, output, input = NULL)
 
 ## Value
 
-`path`, invisibly.
+`x`, with the transformation and the coordinate system added to its
+metadata.
+
+## Details
+
+The transformation is added to the metadata of the object, which is
+returned. The file is not modified.
 
 ## Examples
 
@@ -62,13 +68,14 @@ omezarrzip <- system.file("extdata",
                           package = "romeo")
 dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)
+x <- ome_read(td)
 
-ome_ct_add(
-  td,
+x <- ome_ct_add(
+  x,
   transformation = list(type = "scale", scale = c(2, 2)),
   output = "scaled"
 )
-ome_ct_info(td)
+ome_ct_info(x)
 #>          type    input                output
 #> 1       scale physical                 scale
 #> 2 translation physical           translation
@@ -76,7 +83,7 @@ ome_ct_info(td)
 #> 4    sequence physical              sequence
 #> 5    identity physical labels/blobs:physical
 #> 6       scale physical                scaled
-ome_cs_info(td)
+ome_cs_info(x)
 #>          name axes intrinsic
 #> 1    physical  y,x      TRUE
 #> 2       scale  y,x     FALSE

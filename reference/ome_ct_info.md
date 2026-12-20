@@ -1,4 +1,4 @@
-# List the coordinate transformations of an OME-Zarr file
+# List the coordinate transformations of an OME-Zarr object
 
 Coordinate transformations map a coordinate system to another one. They
 are only part of the metadata from OME-NGFF 0.6 onwards.
@@ -6,21 +6,17 @@ are only part of the metadata from OME-NGFF 0.6 onwards.
 ## Usage
 
 ``` r
-ome_ct_info(path, s3_client = NULL)
+ome_ct_info(x)
 ```
 
 ## Arguments
 
-- path:
+- x:
 
-  Path to the OME-Zarr file.
-
-- s3_client:
-
-  Object created by
-  [`paws.storage::s3()`](https://rdrr.io/pkg/paws.storage/man/s3.html).
-  Only required for a file on S3. Leave as `NULL` for a file on local
-  storage.
+  An `ome_zarr` object, as returned by
+  [`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md).
+  Its coordinate transformations are parsed from its metadata, the file
+  is not read.
 
 ## Value
 
@@ -36,7 +32,8 @@ omezarrzip <- system.file("extdata",
                           package = "romeo")
 dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)
-ome_ct_info(td)
+x <- ome_read(td)
+ome_ct_info(x)
 #>          type    input                output
 #> 1       scale physical                 scale
 #> 2 translation physical           translation

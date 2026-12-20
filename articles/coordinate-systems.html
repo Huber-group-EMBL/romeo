@@ -104,22 +104,26 @@ optionally, a unit (e.g. <code>micrometer</code>).</p>
 <span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu">withr</span><span class="fu">::</span><span class="fu"><a href="https://withr.r-lib.org/reference/with_tempfile.html" class="external-link">local_tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".ome.zarr"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/unzip.html" class="external-link">unzip</a></span><span class="op">(</span><span class="va">omezarrzip</span>, exdir <span class="op">=</span> <span class="va">td</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/ome_cs_info.html">ome_cs_info()</a></code> takes the path to the file and returns a
+<p><code><a href="../reference/ome_cs_info.html">ome_cs_info()</a></code> takes an <code>ome_zarr</code> object, as
+returned by <code><a href="../reference/ome_read.html">ome_read()</a></code>, and returns a
 <code>data.frame</code> with one row per coordinate system: its
 <code>name</code>, its <code>axes</code> and whether it is the
-<code>intrinsic</code> one.</p>
+<code>intrinsic</code> one. The coordinate systems are parsed from the
+metadata of the object.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_cs_info.html">ome_cs_info</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_read.html">ome_read</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_cs_info.html">ome_cs_info</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##          name axes intrinsic</span></span>
 <span><span class="co">## 1    physical  y,x      TRUE</span></span>
 <span><span class="co">## 2       scale  y,x     FALSE</span></span>
 <span><span class="co">## 3 translation  y,x     FALSE</span></span>
 <span><span class="co">## 4      affine  y,x     FALSE</span></span>
 <span><span class="co">## 5    sequence  y,x     FALSE</span></span></code></pre>
-<p>Labels are listed in the same way, using the path of the label
-group:</p>
+<p>Labels are listed in the same way, using the object read from the
+label group:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_cs_info.html">ome_cs_info</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">td</span>, <span class="st">"labels/blobs"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_read.html">ome_read</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">td</span>, <span class="st">"labels/blobs"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_cs_info.html">ome_cs_info</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##       name axes intrinsic</span></span>
 <span><span class="co">## 1 physical  y,x      TRUE</span></span></code></pre>
 <p>Files with an OME-NGFF version older than 0.6 do not have named
@@ -134,7 +138,8 @@ to another one, e.g. with a scaling or a translation.
 row per transformation: its <code>type</code>, its <code>input</code>
 and its <code>output</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_read.html">ome_read</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##          type    input                output</span></span>
 <span><span class="co">## 1       scale physical                 scale</span></span>
 <span><span class="co">## 2 translation physical           translation</span></span>
@@ -154,32 +159,28 @@ coordinate system (the <code>output</code>), which has the axes of the
 input. The transformation is a list with its <code>type</code> and its
 parameters, which have one value per axis of the input (<code>y</code>
 and <code>x</code> here).</p>
+<p>The transformation is added to the metadata of the object, which
+<code><a href="../reference/ome_ct_add.html">ome_ct_add()</a></code> returns. The file is not modified.</p>
 <p>A scale transformation:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_ct_add.html">ome_ct_add</a></span><span class="op">(</span></span>
-<span>  <span class="va">td</span>,</span>
-<span>  transformation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"scale"</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  output <span class="op">=</span> <span class="st">"scale_new"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_read.html">ome_read</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_ct_add.html">ome_ct_add</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>,</span>
+<span>                transformation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"scale"</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                output <span class="op">=</span> <span class="st">"scale_new"</span><span class="op">)</span></span></code></pre></div>
 <p>An affine transformation is a matrix with one row per axis and one
 column per axis plus one, for the translation. This one rotates by 90
 degrees and shifts <code>y</code> by 100:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">affine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">100</span>,</span>
-<span>    <span class="fl">1</span>,  <span class="fl">0</span>,   <span class="fl">0</span><span class="op">)</span>,</span>
-<span>  nrow <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  byrow <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ome_ct_add.html">ome_ct_add</a></span><span class="op">(</span></span>
-<span>  <span class="va">td</span>,</span>
-<span>  transformation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"affine"</span>, affine <span class="op">=</span> <span class="va">affine</span><span class="op">)</span>,</span>
-<span>  output <span class="op">=</span> <span class="st">"affine_new"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">affine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">100</span>,</span>
+<span>                   <span class="fl">1</span>,  <span class="fl">0</span>,   <span class="fl">0</span><span class="op">)</span>,</span>
+<span>                 nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_ct_add.html">ome_ct_add</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>,</span>
+<span>                transformation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"affine"</span>, affine <span class="op">=</span> <span class="va">affine</span><span class="op">)</span>,</span>
+<span>                output <span class="op">=</span> <span class="st">"affine_new"</span><span class="op">)</span></span></code></pre></div>
 <p>Both transformations are now listed, and their output coordinate
 systems exist:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##          type    input                output</span></span>
 <span><span class="co">## 1       scale physical                 scale</span></span>
 <span><span class="co">## 2 translation physical           translation</span></span>
@@ -189,7 +190,7 @@ systems exist:</p>
 <span><span class="co">## 6       scale physical             scale_new</span></span>
 <span><span class="co">## 7      affine physical            affine_new</span></span></code></pre>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_cs_info.html">ome_cs_info</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_cs_info.html">ome_cs_info</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##          name axes intrinsic</span></span>
 <span><span class="co">## 1    physical  y,x      TRUE</span></span>
 <span><span class="co">## 2       scale  y,x     FALSE</span></span>
@@ -204,12 +205,13 @@ systems exist:</p>
 </h3>
 <p><code><a href="../reference/ome_ct_remove.html">ome_ct_remove()</a></code> removes the transformation to a
 coordinate system, given by its name (the <code>output</code>), together
-with that coordinate system. Here, we remove the two transformations
-added above:</p>
+with that coordinate system. It returns the object with the changed
+metadata, the file is not modified either. Here, we remove the two
+transformations added above:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_ct_remove.html">ome_ct_remove</a></span><span class="op">(</span><span class="va">td</span>, output <span class="op">=</span> <span class="st">"scale_new"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ome_ct_remove.html">ome_ct_remove</a></span><span class="op">(</span><span class="va">td</span>, output <span class="op">=</span> <span class="st">"affine_new"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_ct_remove.html">ome_ct_remove</a></span><span class="op">(</span><span class="va">x</span>, output <span class="op">=</span> <span class="st">"scale_new"</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_ct_remove.html">ome_ct_remove</a></span><span class="op">(</span><span class="va">x</span>, output <span class="op">=</span> <span class="st">"affine_new"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##          type    input                output</span></span>
 <span><span class="co">## 1       scale physical                 scale</span></span>
 <span><span class="co">## 2 translation physical           translation</span></span>
@@ -250,29 +252,29 @@ coordinate system that is the input of another transformation.</p>
 <span><span class="co">## [1] romeo_0.99.2     BiocStyle_2.43.1</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
-<span><span class="co">##  [1] sass_0.5.0            generics_0.1.4        tiff_0.1-12          </span></span>
-<span><span class="co">##  [4] SparseArray_1.15.0    bitops_1.1-0          jpeg_0.1-12          </span></span>
-<span><span class="co">##  [7] lattice_0.23-1        paws.common_0.9.0     magrittr_2.0.5       </span></span>
-<span><span class="co">## [10] digest_0.6.39         evaluate_1.0.5        grid_4.7.0           </span></span>
-<span><span class="co">## [13] bookdown_0.48         fftwtools_0.9-11      fastmap_1.2.0        </span></span>
-<span><span class="co">## [16] R.oo_1.27.1           jsonlite_2.0.0        Matrix_1.7-8         </span></span>
-<span><span class="co">## [19] R.utils_2.13.0        Rarr_2.3.18           BiocManager_1.30.28  </span></span>
-<span><span class="co">## [22] httr2_1.3.0           textshaping_1.1.0     jquerylib_0.1.4      </span></span>
-<span><span class="co">## [25] abind_1.4-8           cli_3.6.6             crayon_1.5.3         </span></span>
-<span><span class="co">## [28] rlang_1.3.0           XVector_0.55.0        R.methodsS3_1.8.2    </span></span>
-<span><span class="co">## [31] ZarrArray_1.3.1       EBImage_4.57.0        withr_3.0.3          </span></span>
-<span><span class="co">## [34] DelayedArray_0.41.1   cachem_1.1.0          yaml_2.3.12          </span></span>
-<span><span class="co">## [37] otel_0.3.0            S4Arrays_1.15.5       tools_4.7.0          </span></span>
-<span><span class="co">## [40] locfit_1.5-9.12       grumpy_1.0.0          BiocGenerics_0.61.1  </span></span>
-<span><span class="co">## [43] curl_8.3.0            R6_2.6.1              png_0.1-9            </span></span>
-<span><span class="co">## [46] matrixStats_1.6.0     stats4_4.7.0          lifecycle_1.0.5      </span></span>
-<span><span class="co">## [49] S4Vectors_0.53.1      fs_2.1.0              htmlwidgets_1.6.4    </span></span>
-<span><span class="co">## [52] IRanges_2.49.0        ragg_1.6.0            desc_1.4.3           </span></span>
-<span><span class="co">## [55] pkgdown_2.2.1         bslib_0.12.0          glue_1.8.1           </span></span>
-<span><span class="co">## [58] Rcpp_1.1.2            systemfonts_1.3.6     xfun_0.64            </span></span>
-<span><span class="co">## [61] MatrixGenerics_1.27.0 paws.storage_0.11.0   knitr_1.52           </span></span>
-<span><span class="co">## [64] htmltools_0.5.9       rmarkdown_2.32        compiler_4.7.0       </span></span>
-<span><span class="co">## [67] RCurl_1.98-1.20</span></span></code></pre>
+<span><span class="co">##  [1] xfun_0.64             bslib_0.12.0          httr2_1.3.0          </span></span>
+<span><span class="co">##  [4] htmlwidgets_1.6.4     lattice_0.23-1        tools_4.7.0          </span></span>
+<span><span class="co">##  [7] bitops_1.1-0          generics_0.1.4        stats4_4.7.0         </span></span>
+<span><span class="co">## [10] curl_8.3.0            paws.common_0.9.0     R.oo_1.27.1          </span></span>
+<span><span class="co">## [13] Matrix_1.7-8          EBImage_4.57.0        desc_1.4.3           </span></span>
+<span><span class="co">## [16] S4Vectors_0.53.1      lifecycle_1.0.5       compiler_4.7.0       </span></span>
+<span><span class="co">## [19] textshaping_1.1.0     tiff_0.1-12           htmltools_0.5.9      </span></span>
+<span><span class="co">## [22] sass_0.5.0            RCurl_1.98-1.20       yaml_2.3.12          </span></span>
+<span><span class="co">## [25] pkgdown_2.2.1         crayon_1.5.3          jquerylib_0.1.4      </span></span>
+<span><span class="co">## [28] R.utils_2.13.0        grumpy_1.0.0          cachem_1.1.0         </span></span>
+<span><span class="co">## [31] DelayedArray_0.41.1   jsonvalidate_1.5.0    abind_1.4-8          </span></span>
+<span><span class="co">## [34] locfit_1.5-9.12       digest_0.6.39         paws.storage_0.11.0  </span></span>
+<span><span class="co">## [37] bookdown_0.48         fastmap_1.2.0         grid_4.7.0           </span></span>
+<span><span class="co">## [40] cli_3.6.6             SparseArray_1.15.0    Rarr_2.3.18          </span></span>
+<span><span class="co">## [43] magrittr_2.0.5        S4Arrays_1.15.5       withr_3.0.3          </span></span>
+<span><span class="co">## [46] rmarkdown_2.32        XVector_0.55.0        matrixStats_1.6.0    </span></span>
+<span><span class="co">## [49] fftwtools_0.9-11      jpeg_0.1-12           otel_0.3.0           </span></span>
+<span><span class="co">## [52] ragg_1.6.0            png_0.1-9             R.methodsS3_1.8.2    </span></span>
+<span><span class="co">## [55] evaluate_1.0.5        knitr_1.52            IRanges_2.49.0       </span></span>
+<span><span class="co">## [58] V8_8.3.0              rlang_1.3.0           Rcpp_1.1.2           </span></span>
+<span><span class="co">## [61] glue_1.8.1            ZarrArray_1.3.1       BiocManager_1.30.28  </span></span>
+<span><span class="co">## [64] BiocGenerics_0.61.1   jsonlite_2.0.0        R6_2.6.1             </span></span>
+<span><span class="co">## [67] MatrixGenerics_1.27.0 systemfonts_1.3.6     fs_2.1.0</span></span></code></pre>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

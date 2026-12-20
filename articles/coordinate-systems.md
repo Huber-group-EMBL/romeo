@@ -33,13 +33,16 @@ unzip(omezarrzip, exdir = td)
 ```
 
 [`ome_cs_info()`](https://huber-group-embl.github.io/romeo/reference/ome_cs_info.md)
-takes the path to the file and returns a `data.frame` with one row per
-coordinate system: its `name`, its `axes` and whether it is the
-`intrinsic` one.
+takes an `ome_zarr` object, as returned by
+[`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md),
+and returns a `data.frame` with one row per coordinate system: its
+`name`, its `axes` and whether it is the `intrinsic` one. The coordinate
+systems are parsed from the metadata of the object.
 
 ``` r
 
-ome_cs_info(td)
+x <- ome_read(td)
+ome_cs_info(x)
 ```
 
     ##          name axes intrinsic
@@ -49,11 +52,13 @@ ome_cs_info(td)
     ## 4      affine  y,x     FALSE
     ## 5    sequence  y,x     FALSE
 
-Labels are listed in the same way, using the path of the label group:
+Labels are listed in the same way, using the object read from the label
+group:
 
 ``` r
 
-ome_cs_info(file.path(td, "labels/blobs"))
+x <- ome_read(file.path(td, "labels/blobs"))
+ome_cs_info(x)
 ```
 
     ##       name axes intrinsic
@@ -72,7 +77,8 @@ returns a `data.frame` with one row per transformation: its `type`, its
 
 ``` r
 
-ome_ct_info(td)
+x <- ome_read(td)
+ome_ct_info(x)
 ```
 
     ##          type    input                output
@@ -96,15 +102,18 @@ the axes of the input. The transformation is a list with its `type` and
 its parameters, which have one value per axis of the input (`y` and `x`
 here).
 
+The transformation is added to the metadata of the object, which
+[`ome_ct_add()`](https://huber-group-embl.github.io/romeo/reference/ome_ct_add.md)
+returns. The file is not modified.
+
 A scale transformation:
 
 ``` r
 
-ome_ct_add(
-  td,
-  transformation = list(type = "scale", scale = c(2, 2)),
-  output = "scale_new"
-)
+x <- ome_read(td)
+x <- ome_ct_add(x = x,
+                transformation = list(type = "scale", scale = c(2, 2)),
+                output = "scale_new")
 ```
 
 An affine transformation is a matrix with one row per axis and one
@@ -113,17 +122,12 @@ degrees and shifts `y` by 100:
 
 ``` r
 
-affine <- matrix(
-  c(0, -1, 100,
-    1,  0,   0),
-  nrow = 2,
-  byrow = TRUE
-)
-ome_ct_add(
-  td,
-  transformation = list(type = "affine", affine = affine),
-  output = "affine_new"
-)
+affine <- matrix(c(0, -1, 100,
+                   1,  0,   0),
+                 nrow = 2, byrow = TRUE)
+x <- ome_ct_add(x = x,
+                transformation = list(type = "affine", affine = affine),
+                output = "affine_new")
 ```
 
 Both transformations are now listed, and their output coordinate systems
@@ -131,7 +135,7 @@ exist:
 
 ``` r
 
-ome_ct_info(td)
+ome_ct_info(x)
 ```
 
     ##          type    input                output
@@ -145,7 +149,7 @@ ome_ct_info(td)
 
 ``` r
 
-ome_cs_info(td)
+ome_cs_info(x)
 ```
 
     ##          name axes intrinsic
@@ -161,14 +165,15 @@ ome_cs_info(td)
 
 [`ome_ct_remove()`](https://huber-group-embl.github.io/romeo/reference/ome_ct_remove.md)
 removes the transformation to a coordinate system, given by its name
-(the `output`), together with that coordinate system. Here, we remove
-the two transformations added above:
+(the `output`), together with that coordinate system. It returns the
+object with the changed metadata, the file is not modified either. Here,
+we remove the two transformations added above:
 
 ``` r
 
-ome_ct_remove(td, output = "scale_new")
-ome_ct_remove(td, output = "affine_new")
-ome_ct_info(td)
+x <- ome_ct_remove(x, output = "scale_new")
+x <- ome_ct_remove(x, output = "affine_new")
+ome_ct_info(x)
 ```
 
     ##          type    input                output
@@ -209,26 +214,26 @@ system that is the input of another transformation.
     ## [1] romeo_0.99.2     BiocStyle_2.43.1
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] sass_0.5.0            generics_0.1.4        tiff_0.1-12          
-    ##  [4] SparseArray_1.15.0    bitops_1.1-0          jpeg_0.1-12          
-    ##  [7] lattice_0.23-1        paws.common_0.9.0     magrittr_2.0.5       
-    ## [10] digest_0.6.39         evaluate_1.0.5        grid_4.7.0           
-    ## [13] bookdown_0.48         fftwtools_0.9-11      fastmap_1.2.0        
-    ## [16] R.oo_1.27.1           jsonlite_2.0.0        Matrix_1.7-8         
-    ## [19] R.utils_2.13.0        Rarr_2.3.18           BiocManager_1.30.28  
-    ## [22] httr2_1.3.0           textshaping_1.1.0     jquerylib_0.1.4      
-    ## [25] abind_1.4-8           cli_3.6.6             crayon_1.5.3         
-    ## [28] rlang_1.3.0           XVector_0.55.0        R.methodsS3_1.8.2    
-    ## [31] ZarrArray_1.3.1       EBImage_4.57.0        withr_3.0.3          
-    ## [34] DelayedArray_0.41.1   cachem_1.1.0          yaml_2.3.12          
-    ## [37] otel_0.3.0            S4Arrays_1.15.5       tools_4.7.0          
-    ## [40] locfit_1.5-9.12       grumpy_1.0.0          BiocGenerics_0.61.1  
-    ## [43] curl_8.3.0            R6_2.6.1              png_0.1-9            
-    ## [46] matrixStats_1.6.0     stats4_4.7.0          lifecycle_1.0.5      
-    ## [49] S4Vectors_0.53.1      fs_2.1.0              htmlwidgets_1.6.4    
-    ## [52] IRanges_2.49.0        ragg_1.6.0            desc_1.4.3           
-    ## [55] pkgdown_2.2.1         bslib_0.12.0          glue_1.8.1           
-    ## [58] Rcpp_1.1.2            systemfonts_1.3.6     xfun_0.64            
-    ## [61] MatrixGenerics_1.27.0 paws.storage_0.11.0   knitr_1.52           
-    ## [64] htmltools_0.5.9       rmarkdown_2.32        compiler_4.7.0       
-    ## [67] RCurl_1.98-1.20
+    ##  [1] xfun_0.64             bslib_0.12.0          httr2_1.3.0          
+    ##  [4] htmlwidgets_1.6.4     lattice_0.23-1        tools_4.7.0          
+    ##  [7] bitops_1.1-0          generics_0.1.4        stats4_4.7.0         
+    ## [10] curl_8.3.0            paws.common_0.9.0     R.oo_1.27.1          
+    ## [13] Matrix_1.7-8          EBImage_4.57.0        desc_1.4.3           
+    ## [16] S4Vectors_0.53.1      lifecycle_1.0.5       compiler_4.7.0       
+    ## [19] textshaping_1.1.0     tiff_0.1-12           htmltools_0.5.9      
+    ## [22] sass_0.5.0            RCurl_1.98-1.20       yaml_2.3.12          
+    ## [25] pkgdown_2.2.1         crayon_1.5.3          jquerylib_0.1.4      
+    ## [28] R.utils_2.13.0        grumpy_1.0.0          cachem_1.1.0         
+    ## [31] DelayedArray_0.41.1   jsonvalidate_1.5.0    abind_1.4-8          
+    ## [34] locfit_1.5-9.12       digest_0.6.39         paws.storage_0.11.0  
+    ## [37] bookdown_0.48         fastmap_1.2.0         grid_4.7.0           
+    ## [40] cli_3.6.6             SparseArray_1.15.0    Rarr_2.3.18          
+    ## [43] magrittr_2.0.5        S4Arrays_1.15.5       withr_3.0.3          
+    ## [46] rmarkdown_2.32        XVector_0.55.0        matrixStats_1.6.0    
+    ## [49] fftwtools_0.9-11      jpeg_0.1-12           otel_0.3.0           
+    ## [52] ragg_1.6.0            png_0.1-9             R.methodsS3_1.8.2    
+    ## [55] evaluate_1.0.5        knitr_1.52            IRanges_2.49.0       
+    ## [58] V8_8.3.0              rlang_1.3.0           Rcpp_1.1.2           
+    ## [61] glue_1.8.1            ZarrArray_1.3.1       BiocManager_1.30.28  
+    ## [64] BiocGenerics_0.61.1   jsonlite_2.0.0        R6_2.6.1             
+    ## [67] MatrixGenerics_1.27.0 systemfonts_1.3.6     fs_2.1.0

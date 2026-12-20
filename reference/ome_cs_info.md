@@ -1,4 +1,4 @@
-# List the coordinate systems of an OME-Zarr file
+# List the coordinate systems of an OME-Zarr object
 
 Coordinate systems are named sets of axes. They are only part of the
 metadata from OME-NGFF 0.6 onwards.
@@ -6,21 +6,17 @@ metadata from OME-NGFF 0.6 onwards.
 ## Usage
 
 ``` r
-ome_cs_info(path, s3_client = NULL)
+ome_cs_info(x)
 ```
 
 ## Arguments
 
-- path:
+- x:
 
-  Path to the OME-Zarr file.
-
-- s3_client:
-
-  Object created by
-  [`paws.storage::s3()`](https://rdrr.io/pkg/paws.storage/man/s3.html).
-  Only required for a file on S3. Leave as `NULL` for a file on local
-  storage.
+  An `ome_zarr` object, as returned by
+  [`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md).
+  Its coordinate systems are parsed from its metadata, the file is not
+  read.
 
 ## Value
 
@@ -37,7 +33,8 @@ omezarrzip <- system.file("extdata",
                           package = "romeo")
 dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)
-ome_cs_info(td)
+x <- ome_read(td)
+ome_cs_info(x)
 #>          name axes intrinsic
 #> 1    physical  y,x      TRUE
 #> 2       scale  y,x     FALSE

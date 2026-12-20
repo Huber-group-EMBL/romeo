@@ -12,13 +12,13 @@
 ### Coordinate systems and transformations
 
 - [`ome_cs_info()`](https://huber-group-embl.github.io/romeo/reference/ome_cs_info.md)
-  : List the coordinate systems of an OME-Zarr file
+  : List the coordinate systems of an OME-Zarr object
 - [`ome_ct_add()`](https://huber-group-embl.github.io/romeo/reference/ome_ct_add.md)
-  : Add a coordinate transformation to an OME-Zarr file
+  : Add a coordinate transformation to an OME-Zarr object
 - [`ome_ct_info()`](https://huber-group-embl.github.io/romeo/reference/ome_ct_info.md)
-  : List the coordinate transformations of an OME-Zarr file
+  : List the coordinate transformations of an OME-Zarr object
 - [`ome_ct_remove()`](https://huber-group-embl.github.io/romeo/reference/ome_ct_remove.md)
-  : Remove a coordinate transformation from an OME-Zarr file
+  : Remove a coordinate transformation from an OME-Zarr object
 
 ## Manipulating `ome_zarr` objects
 

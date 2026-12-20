@@ -1,0 +1,89 @@
+---
+title: "Coordinate systems in `romeo`"
+date: "`r BiocStyle::doc_date()`"
+author:
+  - name: Hugo Gruson
+    affiliation: EMBL Heidelberg
+    email: hugo.gruson@embl.de
+  - name: Artür Manukyan
+    affiliation: MDC-BIMSB
+    email: artur-man@hotmail.com
+package: "`r BiocStyle::pkg_ver('romeo')`"
+vignette: >
+  %\VignetteIndexEntry{Coordinate systems in romeo}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+output:
+  BiocStyle::html_document
+---
+
+# Introduction
+
+OME-NGFF (<https://ngff.openmicroscopy.org/>) is the specification that
+describes how multiscale images, labels and their metadata are stored in
+OME-Zarr files. Coordinate systems were introduced by
+[RFC-5](https://ngff.openmicroscopy.org/rfc/5/index.html) and are only available
+from OME-NGFF version 0.6 onwards.
+
+A coordinate system gives meaning to the positions in an image. It is a named
+set of axes, e.g. `x`, `y` and `c`, where each axis has a type (`space`, `time`
+or `channel`) and, optionally, a unit such as `micrometer`. Coordinate systems
+are part of the metadata of OME-NGFF 0.6 files. The one that all the resolution
+levels of an image are mapped to is called its *intrinsic* coordinate system.
+
+This vignette shows how to list the coordinate systems and coordinate
+transformations of an OME-Zarr file using `r BiocStyle::Biocpkg("romeo")`.
+
+# Coordinate systems
+
+Let's use the 0.6 file shipped with the package.
+
+```{r data}
+library(romeo)
+omezarrzip <- system.file(
+  "extdata",
+  "test_ngff_image_v06.ome.zarr.zip",
+  package = "romeo"
+)
+td <- withr::local_tempfile(fileext = ".ome.zarr")
+dir.create(td)
+unzip(omezarrzip, exdir = td)
+```
+
+`ome_coordinate_systems()` takes the path to the file and returns a `data.frame`
+with one row per coordinate system: its `name`, its `axes` and whether it is the
+`intrinsic` one.
+
+```{r list}
+ome_coordinate_systems(td)
+```
+
+Labels are listed in the same way, using the path of the label group:
+
+```{r list_label}
+ome_coordinate_systems(file.path(td, "labels/blobs"))
+```
+
+Files with an OME-NGFF version older than 0.6 do not have named coordinate
+systems, so listing them is an error.
+
+# Coordinate transformations
+
+A coordinate transformation maps a coordinate system to another one, e.g. with a
+scaling or a translation. `ome_coordinate_transformations()` returns a
+`data.frame` with one row per transformation: its `type`, its `input` and its
+`output`.
+
+```{r list_transformations}
+ome_coordinate_transformations(td)
+```
+
+This file defines four transformations from the `physical` coordinate system: a
+scale, a translation, an affine transformation and a sequence of all three.
+
+# Appendix
+
+## Session info {.unnumbered}
+```{r, session-info, echo = FALSE}
+sessionInfo()
+```

@@ -1,0 +1,86 @@
+---
+title: "Coordinate systems and transformations in `romeo`"
+date: "`r BiocStyle::doc_date()`"
+author:
+  - name: Hugo Gruson
+    affiliation: EMBL Heidelberg
+    email: hugo.gruson@embl.de
+  - name: Artür Manukyan
+    affiliation: MDC-BIMSB
+    email: artur-man@hotmail.com
+package: "`r BiocStyle::pkg_ver('romeo')`"
+vignette: >
+  %\VignetteIndexEntry{Coordinate systems and transformations in romeo}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+output:
+  BiocStyle::html_document
+---
+
+# Introduction
+
+Coordinate systems and transformations were introduced to OME-NGFF/Zarr (<https://ngff.openmicroscopy.org/>) by
+[RFC-5](https://ngff.openmicroscopy.org/rfc/5/index.html) and are only available
+from OME-NGFF version 0.6 onwards.
+
+This vignette shows how to read the coordinate systems and coordinate
+transformations of an OME-Zarr store using `r BiocStyle::Biocpkg("romeo")`.
+
+# Coordinate systems
+
+In an OME-Zarr store, **coordinate systems** are named sets of axes, 
+e.g. `x`, `y` and `c`, that describe physical and temporal positioning as well 
+as other properties of the image data. Here, each axis has a type (`space`, `time`, 
+`channel` etc.) and, optionally, a unit (e.g. `micrometer`). 
+
+```{r data}
+library(romeo)
+omezarrzip <- system.file(
+  "extdata",
+  "test_ngff_image_v06.ome.zarr.zip",
+  package = "romeo"
+)
+td <- withr::local_tempfile(fileext = ".ome.zarr")
+dir.create(td)
+unzip(omezarrzip, exdir = td)
+```
+
+`ome_coordinate_systems()` takes the path to the file and returns a `data.frame`
+with one row per coordinate system: its `name`, its `axes` and whether it is the
+`intrinsic` one.
+
+```{r list}
+ome_coordinate_systems(td)
+```
+
+Labels are listed in the same way, using the path of the label group:
+
+```{r list_label}
+ome_coordinate_systems(file.path(td, "labels/blobs"))
+```
+
+Files with an OME-NGFF version older than 0.6 do not have named coordinate
+systems, so listing them is an error.
+
+# Coordinate transformations
+
+A **coordinate transformation** maps a coordinate system to another one, e.g. with a
+scaling or a translation. `ome_coordinate_transformations()` returns a
+`data.frame` with one row per transformation: its `type`, its `input` and its
+`output`.
+
+```{r list_transformations}
+ome_coordinate_transformations(td)
+```
+
+This file defines five transformations from the `physical` coordinate system: a
+scale, a translation, an affine transformation, a sequence of all three and a
+link to the `physical` coordinate system of the label of the image
+(`labels/blobs`).
+
+# Appendix
+
+## Session info {.unnumbered}
+```{r, session-info, echo = FALSE}
+sessionInfo()
+```

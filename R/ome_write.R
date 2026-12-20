@@ -18,7 +18,9 @@
 #' @param storage_options a list of storage options for the zarr array
 #' (e.g. chunks)
 #' @param type The type of OME pyramid written: 'image' (default) or 'label'.
-#' @param label_name The name of the label data.
+#' @param label_name The name of the label data. If an image pyramid already
+#' exists at `path`, the label is written to `labels/<label_name>`.
+#'
 #' @param label_metadata label metadata added to attributes.
 #'
 #' @returns An object of `ome_zarr` (OME-Zarr) class representing an
@@ -231,6 +233,11 @@ setMethod(
 
   # add labels group metadata
   .write_label_group_metadata(path, name, version = version)
+
+  # link the image to the label (from 0.6)
+  if (version == "0.6") {
+    .write_label_link(path, name)
+  }
 
   # update path
   file.path(path, "labels", name)

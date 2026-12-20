@@ -64,7 +64,8 @@ supported for writing.}
 
 \item{type}{The type of OME pyramid written: 'image' (default) or 'label'.}
 
-\item{label_name}{The name of the label data.}
+\item{label_name}{The name of the label data. If an image pyramid already
+exists at \code{path}, the label is written to \verb{labels/<label_name>}.}
 
 \item{label_metadata}{label metadata added to attributes.}
 }

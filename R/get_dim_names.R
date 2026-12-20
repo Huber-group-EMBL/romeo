@@ -19,9 +19,13 @@
 # systems. The "intrinsic" one is the output of the transformations of all
 # datasets.
 #' @keywords internal
+.get_intrinsic_name <- function(multiscale) {
+  multiscale$datasets[[1]]$coordinateTransformations[[1]]$output$name
+}
+
+#' @keywords internal
 .get_intrinsic_axes <- function(multiscale) {
-  ct <- multiscale$datasets[[1]]$coordinateTransformations[[1]]
-  intrinsic <- ct$output$name
+  intrinsic <- .get_intrinsic_name(multiscale)
   coordinate_systems <- Filter(
     function(cs) identical(cs$name, intrinsic),
     multiscale$coordinateSystems

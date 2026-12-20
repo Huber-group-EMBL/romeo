@@ -4,15 +4,11 @@
 \alias{ome_cs_info}
 \title{List the coordinate systems of an OME-Zarr object}
 \usage{
-ome_cs_info(x, s3_client = NULL)
+ome_cs_info(x)
 }
 \arguments{
 \item{x}{An \code{ome_zarr} object, as returned by \code{\link[=ome_read]{ome_read()}}. Its coordinate
-systems are parsed from its metadata, the file is not read. The path to an
-OME-Zarr file is also accepted, its metadata is then read from the file.}
-
-\item{s3_client}{Object created by \code{\link[paws.storage:s3]{paws.storage::s3()}}. Only required for a
-file on S3. Leave as \code{NULL} for a file on local storage.}
+systems are parsed from its metadata, the file is not read.}
 }
 \value{
 A \code{data.frame} with one row per coordinate system: its \code{name},
@@ -31,7 +27,4 @@ dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)
 x <- ome_read(td)
 ome_cs_info(x)
-
-# the path to the file can also be given
-ome_cs_info(td)
 }

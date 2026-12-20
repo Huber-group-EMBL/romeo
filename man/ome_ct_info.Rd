@@ -4,13 +4,11 @@
 \alias{ome_ct_info}
 \title{List the coordinate transformations of an OME-Zarr object}
 \usage{
-ome_ct_info(x, s3_client = NULL)
+ome_ct_info(x)
 }
 \arguments{
-\item{x}{An \code{ome_zarr} object.}
-
-\item{s3_client}{Object created by \code{\link[paws.storage:s3]{paws.storage::s3()}}. Only required for a
-file on S3. Leave as \code{NULL} for a file on local storage.}
+\item{x}{An \code{ome_zarr} object, as returned by \code{\link[=ome_read]{ome_read()}}. Its coordinate
+transformations are parsed from its metadata, the file is not read.}
 }
 \value{
 A \code{data.frame} with one row per coordinate transformation: its
@@ -29,7 +27,4 @@ dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)
 x <- ome_read(td)
 ome_ct_info(x)
-
-# the path to the file can also be given
-ome_ct_info(td)
 }

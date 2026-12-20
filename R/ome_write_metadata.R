@@ -193,7 +193,7 @@ NULL
 # The attributes of a group with the multiscale metadata replaced, nothing is
 # written to disk.
 #' @keywords internal
-.write_multiscale_metadata <- function(metadata, multiscale) {
+.update_multiscale_metadata <- function(metadata, multiscale) {
   metadata[["ome"]][["multiscales"]][[1]] <- multiscale
   metadata
 }

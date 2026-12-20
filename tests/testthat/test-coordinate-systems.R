@@ -1,11 +1,11 @@
 library(utils)
 library(withr)
 
-test_that("coordinate systems of an OME-Zarr file are listed", {
+test_that("coordinate systems of an OME-Zarr object are listed", {
   td <- local_example("0.6")
 
   # image
-  x <- ome_cs_info(td)
+  x <- ome_cs_info(ome_read(td))
   expect_s3_class(x, "data.frame")
   expect_named(x, c("name", "axes", "intrinsic"))
   expect_identical(
@@ -16,7 +16,7 @@ test_that("coordinate systems of an OME-Zarr file are listed", {
   expect_identical(x$intrinsic, c(TRUE, FALSE, FALSE, FALSE, FALSE))
 
   # labels
-  x <- ome_cs_info(file.path(td, "labels/blobs"))
+  x <- ome_cs_info(ome_read(file.path(td, "labels/blobs")))
   expect_identical(x$name, "physical")
   expect_identical(x$axes, "y,x")
   expect_true(x$intrinsic)
@@ -33,7 +33,7 @@ test_that("coordinate systems of an image written by romeo are listed", {
     storage_options = list(chunk_dim = c(16, 16, 1))
   )
 
-  x <- ome_cs_info(td)
+  x <- ome_cs_info(ome_read(td))
   expect_identical(x$name, "intrinsic")
   expect_identical(x$axes, "x,y,c")
   expect_true(x$intrinsic)
@@ -41,10 +41,10 @@ test_that("coordinate systems of an image written by romeo are listed", {
 
 test_that("coordinate systems require OME-NGFF 0.6", {
   for (version in c("0.4", "0.5")) {
-    td <- local_example(version)
+    x <- ome_read(local_example(version))
 
     expect_error(
-      ome_cs_info(td),
+      ome_cs_info(x),
       paste0("require OME-NGFF 0.6, found version ", version)
     )
   }
@@ -62,8 +62,19 @@ test_that("coordinate systems of spatialdata elements are not supported yet", {
   )
   for (element in elements) {
     expect_error(
-      ome_cs_info(element),
+      ome_cs_info(ome_read(element)),
       "require OME-NGFF 0.6, found version 0.5-dev-spatialdata"
     )
   }
+})
+
+test_that("the input is an ome_zarr object with metadata", {
+  td <- local_example("0.6")
+
+  # the path is not accepted, the object is not read from the file
+  expect_error(ome_cs_info(td), "'x' must be an ome_zarr object")
+
+  # extracting several levels drops the metadata
+  x <- extract_levels(ome_read(td), c(1, 3))
+  expect_error(ome_cs_info(x), "ome_zarr object has no metadata")
 })

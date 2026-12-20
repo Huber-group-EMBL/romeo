@@ -172,7 +172,7 @@ test_that("the file is not modified", {
 
   expect_identical(read_zarr_json(td), before)
   expect_identical(
-    ome_ct_info(td)$output,
+    ome_ct_info(ome_read(td))$output,
     c("scale", "translation", "affine", "sequence", "labels/blobs:physical")
   )
 })

@@ -19,7 +19,10 @@ system, i.e. the one the datasets (resolution levels) are transformed to.
 }
 \description{
 Coordinate systems are named sets of axes. They are only part of the
-metadata from OME-NGFF 0.6 onwards.
+metadata from OME-NGFF 0.6 onwards, and of spatialdata elements
+(\code{0.5-dev-spatialdata}). The latter do not list their coordinate systems,
+these are the inputs and outputs of their coordinate transformations. Their
+intrinsic coordinate system is named after its axes (e.g. \code{yx}).
 }
 \examples{
 omezarrzip <- system.file("extdata",

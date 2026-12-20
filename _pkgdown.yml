@@ -8,7 +8,7 @@ reference:
       - starts_with("ome_")
       - -starts_with("ome_cs_")
       - -starts_with("ome_ct_")
-  - subtitle: "Coordinate systems and transformations"
+  - title: "Coordinate systems and transformations"
     contents:
       - starts_with("ome_cs_")
       - starts_with("ome_ct_")

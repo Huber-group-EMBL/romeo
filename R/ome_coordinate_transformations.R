@@ -1,9 +1,10 @@
-#' List the coordinate transformations of an OME-Zarr file
+#' List the coordinate transformations of an OME-Zarr object
 #'
 #' Coordinate transformations map a coordinate system to another one. They are
 #' only part of the metadata from OME-NGFF 0.6 onwards.
 #'
-#' @inheritParams ome_read
+#' @param x An `ome_zarr` object, as returned by [ome_read()]. Its coordinate
+#' transformations are parsed from its metadata, the file is not read.
 #'
 #' @returns A `data.frame` with one row per coordinate transformation: its
 #' `type` (e.g. `scale`, `translation`, `sequence`) and the names of its `input`
@@ -17,9 +18,11 @@
 #'                           package = "romeo")
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
-#' ome_ct_info(td)
-ome_ct_info <- function(path, s3_client = NULL) {
-  multiscale <- .read_multiscale_metadata(path, s3_client = s3_client)
+#' x <- ome_read(td)
+#' ome_ct_info(x)
+ome_ct_info <- function(x) {
+  metadata <- .get_object_metadata(x)
+  multiscale <- .parse_multiscale_metadata(metadata)
 
   transformations <- multiscale$coordinateTransformations
   data.frame(
@@ -48,15 +51,30 @@ ome_ct_info <- function(path, s3_client = NULL) {
   }
 }
 
-#' Add a coordinate transformation to an OME-Zarr file
+# The metadata of an `ome_zarr` object, as read by `ome_read()`.
+#' @keywords internal
+.get_object_metadata <- function(x) {
+  if (!inherits(x, "ome_zarr")) {
+    stop("'x' must be an ome_zarr object, as returned by ome_read()")
+  }
+  metadata <- attr(x, "metadata")
+  if (is.null(metadata)) {
+    stop("The ome_zarr object has no metadata, read it with ome_read()")
+  }
+  metadata
+}
+
+#' Add a coordinate transformation to an OME-Zarr object
 #'
 #' Adds a transformation from an existing coordinate system (the `input`) to a
 #' new coordinate system (the `output`), which is created with the axes of the
 #' `input`. Coordinate transformations are only part of the metadata from
 #' OME-NGFF 0.6 onwards.
 #'
-#' @param path Path to the OME-Zarr file. For the transformations of a label,
-#' use the path of its group (`<path>/labels/<name>`).
+#' The transformation is added to the metadata of the object, which is returned.
+#' The file is not modified.
+#'
+#' @param x An `ome_zarr` object, as returned by [ome_read()].
 #' @param transformation The transformation, a named list with its `type` and
 #' parameters. Scale, translation and affine transformations keep the axes of
 #' the `input`. Their parameters follow the order of these axes (see
@@ -75,7 +93,8 @@ ome_ct_info <- function(path, s3_client = NULL) {
 #' intrinsic coordinate system, i.e. the one the datasets (resolution levels)
 #' are transformed to (see [ome_cs_info()]).
 #'
-#' @returns `path`, invisibly.
+#' @returns `x`, with the transformation and the coordinate system added to its
+#' metadata.
 #'
 #' @export
 #'
@@ -85,21 +104,23 @@ ome_ct_info <- function(path, s3_client = NULL) {
 #'                           package = "romeo")
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
+#' x <- ome_read(td)
 #'
-#' ome_ct_add(
-#'   td,
+#' x <- ome_ct_add(
+#'   x,
 #'   transformation = list(type = "scale", scale = c(2, 2)),
 #'   output = "scaled"
 #' )
-#' ome_ct_info(td)
-#' ome_cs_info(td)
+#' ome_ct_info(x)
+#' ome_cs_info(x)
 ome_ct_add <- function(
-  path,
+  x,
   transformation,
   output,
   input = NULL
 ) {
-  multiscale <- .read_multiscale_metadata(path)
+  metadata <- .get_object_metadata(x)
+  multiscale <- .parse_multiscale_metadata(metadata)
 
   # input coordinate system
   input <- input %||% .get_intrinsic_name(multiscale)
@@ -131,28 +152,31 @@ ome_ct_add <- function(
     list(ct)
   )
 
-  .write_multiscale_metadata(path, multiscale)
+  attr(x, "metadata") <- .update_multiscale_metadata(metadata, multiscale)
 
-  invisible(path)
+  x
 }
 
-#' Remove a coordinate transformation from an OME-Zarr file
+#' Remove a coordinate transformation from an OME-Zarr object
 #'
 #' Removes the transformation to a coordinate system, together with this
 #' coordinate system. Coordinate transformations are only part of the metadata
 #' from OME-NGFF 0.6 onwards.
+#'
+#' The transformation is removed from the metadata of the object, which is
+#' returned. The file is not modified.
 #'
 #' The intrinsic coordinate system cannot be removed, nor can a coordinate
 #' system that is the input of another transformation (remove these first).
 #' Transformations to the coordinate system of another group, e.g. the link to
 #' a label, cannot be removed either.
 #'
-#' @param path Path to the OME-Zarr file. For the transformations of a label,
-#' use the path of its group (`<path>/labels/<name>`).
+#' @param x An `ome_zarr` object, as returned by [ome_read()].
 #' @param output Name of the coordinate system the transformation maps to, as
 #' listed by [ome_ct_info()].
 #'
-#' @returns `path`, invisibly.
+#' @returns `x`, with the transformation and the coordinate system removed from
+#' its metadata.
 #'
 #' @export
 #'
@@ -162,12 +186,14 @@ ome_ct_add <- function(
 #'                           package = "romeo")
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
+#' x <- ome_read(td)
 #'
-#' ome_ct_remove(td, output = "scale")
-#' ome_ct_info(td)
-#' ome_cs_info(td)
-ome_ct_remove <- function(path, output) {
-  multiscale <- .read_multiscale_metadata(path)
+#' x <- ome_ct_remove(x, output = "scale")
+#' ome_ct_info(x)
+#' ome_cs_info(x)
+ome_ct_remove <- function(x, output) {
+  metadata <- .get_object_metadata(x)
+  multiscale <- .parse_multiscale_metadata(metadata)
 
   .check_coordinate_system_name(output, "output")
   if (identical(output, .get_intrinsic_name(multiscale))) {
@@ -217,9 +243,9 @@ ome_ct_remove <- function(path, output) {
     multiscale$coordinateSystems
   )
 
-  .write_multiscale_metadata(path, multiscale)
+  attr(x, "metadata") <- .update_multiscale_metadata(metadata, multiscale)
 
-  invisible(path)
+  x
 }
 
 #' @keywords internal

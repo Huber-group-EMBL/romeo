@@ -1,9 +1,10 @@
-#' List the coordinate systems of an OME-Zarr file
+#' List the coordinate systems of an OME-Zarr object
 #'
 #' Coordinate systems are named sets of axes. They are only part of the
 #' metadata from OME-NGFF 0.6 onwards.
 #'
-#' @inheritParams ome_read
+#' @param x An `ome_zarr` object, as returned by [ome_read()]. Its coordinate
+#' systems are parsed from its metadata, the file is not read.
 #'
 #' @returns A `data.frame` with one row per coordinate system: its `name`,
 #' its `axes` (comma-separated) and whether it is the `intrinsic` coordinate
@@ -17,9 +18,11 @@
 #'                           package = "romeo")
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
-#' ome_cs_info(td)
-ome_cs_info <- function(path, s3_client = NULL) {
-  multiscale <- .read_multiscale_metadata(path, s3_client = s3_client)
+#' x <- ome_read(td)
+#' ome_cs_info(x)
+ome_cs_info <- function(x) {
+  metadata <- .get_object_metadata(x)
+  multiscale <- .parse_multiscale_metadata(metadata)
   coordinate_systems <- multiscale$coordinateSystems
 
   name <- vapply(coordinate_systems, function(cs) cs$name, character(1))

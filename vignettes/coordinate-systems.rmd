@@ -45,18 +45,21 @@ dir.create(td)
 unzip(omezarrzip, exdir = td)
 ```
 
-`ome_cs_info()` takes the path to the file and returns a `data.frame`
-with one row per coordinate system: its `name`, its `axes` and whether it is the
-`intrinsic` one.
+`ome_cs_info()` takes an `ome_zarr` object, as returned by `ome_read()`, and
+returns a `data.frame` with one row per coordinate system: its `name`, its
+`axes` and whether it is the `intrinsic` one. The coordinate systems are parsed
+from the metadata of the object.
 
 ```{r list}
-ome_cs_info(td)
+x <- ome_read(td)
+ome_cs_info(x)
 ```
 
-Labels are listed in the same way, using the path of the label group:
+Labels are listed in the same way, using the object read from the label group:
 
 ```{r list_label}
-ome_cs_info(file.path(td, "labels/blobs"))
+x <- ome_read(file.path(td, "labels/blobs"))
+ome_cs_info(x)
 ```
 
 Files with an OME-NGFF version older than 0.6 do not have named coordinate
@@ -70,7 +73,8 @@ scaling or a translation. `ome_ct_info()` returns a
 `output`.
 
 ```{r list_transformations}
-ome_ct_info(td)
+x <- ome_read(td)
+ome_ct_info(x)
 ```
 
 This file defines five transformations from the `physical` coordinate system: a
@@ -86,14 +90,16 @@ system (the `input`, by default the intrinsic one) to a new coordinate system
 with its `type` and its parameters, which have one value per axis of the input
 (`y` and `x` here).
 
+The transformation is added to the metadata of the object, which `ome_ct_add()`
+returns. The file is not modified.
+
 A scale transformation:
 
 ```{r add_scale}
-ome_ct_add(
-  td,
-  transformation = list(type = "scale", scale = c(2, 2)),
-  output = "scale_new"
-)
+x <- ome_read(td)
+x <- ome_ct_add(x = x,
+                transformation = list(type = "scale", scale = c(2, 2)),
+                output = "scale_new")
 ```
 
 An affine transformation is a matrix with one row per axis and one column per
@@ -101,36 +107,32 @@ axis plus one, for the translation. This one rotates by 90 degrees and shifts
 `y` by 100:
 
 ```{r add_affine}
-affine <- matrix(
-  c(0, -1, 100,
-    1,  0,   0),
-  nrow = 2,
-  byrow = TRUE
-)
-ome_ct_add(
-  td,
-  transformation = list(type = "affine", affine = affine),
-  output = "affine_new"
-)
+affine <- matrix(c(0, -1, 100,
+                   1,  0,   0),
+                 nrow = 2, byrow = TRUE)
+x <- ome_ct_add(x = x,
+                transformation = list(type = "affine", affine = affine),
+                output = "affine_new")
 ```
 
 Both transformations are now listed, and their output coordinate systems exist:
 
 ```{r list_added}
-ome_ct_info(td)
-ome_cs_info(td)
+ome_ct_info(x)
+ome_cs_info(x)
 ```
 
 ## Removing transformations
 
 `ome_ct_remove()` removes the transformation to a
 coordinate system, given by its name (the `output`), together with that
-coordinate system. Here, we remove the two transformations added above:
+coordinate system. It returns the object with the changed metadata, the file is
+not modified either. Here, we remove the two transformations added above:
 
 ```{r remove}
-ome_ct_remove(td, output = "scale_new")
-ome_ct_remove(td, output = "affine_new")
-ome_ct_info(td)
+x <- ome_ct_remove(x, output = "scale_new")
+x <- ome_ct_remove(x, output = "affine_new")
+ome_ct_info(x)
 ```
 
 The intrinsic coordinate system cannot be removed, nor can a coordinate system

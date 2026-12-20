@@ -84,6 +84,6 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
       ome_version
     )
   }
-  
+
   .get_scales(group_attributes, ome_version)
 }

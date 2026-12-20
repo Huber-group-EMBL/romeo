@@ -45,18 +45,18 @@ dir.create(td)
 unzip(omezarrzip, exdir = td)
 ```
 
-`ome_coordinate_systems()` takes the path to the file and returns a `data.frame`
+`ome_cs_info()` takes the path to the file and returns a `data.frame`
 with one row per coordinate system: its `name`, its `axes` and whether it is the
 `intrinsic` one.
 
 ```{r list}
-ome_coordinate_systems(td)
+ome_cs_info(td)
 ```
 
 Labels are listed in the same way, using the path of the label group:
 
 ```{r list_label}
-ome_coordinate_systems(file.path(td, "labels/blobs"))
+ome_cs_info(file.path(td, "labels/blobs"))
 ```
 
 Files with an OME-NGFF version older than 0.6 do not have named coordinate
@@ -65,12 +65,12 @@ systems, so listing them is an error.
 # Coordinate transformations
 
 A **coordinate transformation** maps a coordinate system to another one, e.g. with a
-scaling or a translation. `ome_coordinate_transformations()` returns a
+scaling or a translation. `ome_ct_info()` returns a
 `data.frame` with one row per transformation: its `type`, its `input` and its
 `output`.
 
 ```{r list_transformations}
-ome_coordinate_transformations(td)
+ome_ct_info(td)
 ```
 
 This file defines five transformations from the `physical` coordinate system: a
@@ -80,7 +80,7 @@ link to the `physical` coordinate system of the label of the image
 
 ## Adding transformations
 
-`ome_add_coordinate_transformation()` adds a transformation from a coordinate
+`ome_ct_add()` adds a transformation from a coordinate
 system (the `input`, by default the intrinsic one) to a new coordinate system
 (the `output`), which has the axes of the input. The transformation is a list
 with its `type` and its parameters, which have one value per axis of the input
@@ -89,7 +89,7 @@ with its `type` and its parameters, which have one value per axis of the input
 A scale transformation:
 
 ```{r add_scale}
-ome_add_coordinate_transformation(
+ome_ct_add(
   td,
   transformation = list(type = "scale", scale = c(2, 2)),
   output = "scale_new"
@@ -107,7 +107,7 @@ affine <- matrix(
   nrow = 2,
   byrow = TRUE
 )
-ome_add_coordinate_transformation(
+ome_ct_add(
   td,
   transformation = list(type = "affine", affine = affine),
   output = "affine_new"
@@ -117,20 +117,20 @@ ome_add_coordinate_transformation(
 Both transformations are now listed, and their output coordinate systems exist:
 
 ```{r list_added}
-ome_coordinate_transformations(td)
-ome_coordinate_systems(td)
+ome_ct_info(td)
+ome_cs_info(td)
 ```
 
 ## Removing transformations
 
-`ome_remove_coordinate_transformation()` removes the transformation to a
+`ome_ct_remove()` removes the transformation to a
 coordinate system, given by its name (the `output`), together with that
 coordinate system. Here, we remove the two transformations added above:
 
 ```{r remove}
-ome_remove_coordinate_transformation(td, output = "scale_new")
-ome_remove_coordinate_transformation(td, output = "affine_new")
-ome_coordinate_transformations(td)
+ome_ct_remove(td, output = "scale_new")
+ome_ct_remove(td, output = "affine_new")
+ome_ct_info(td)
 ```
 
 The intrinsic coordinate system cannot be removed, nor can a coordinate system

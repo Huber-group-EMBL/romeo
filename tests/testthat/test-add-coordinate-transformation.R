@@ -1,13 +1,13 @@
 # The last transformation is the added one, its output coordinate system exists
 # and has the axes of its input, and the file is still valid.
 expect_added <- function(path, type, input, output, valid = "image") {
-  transformations <- ome_coordinate_transformations(path)
+  transformations <- ome_ct_info(path)
   expect_identical(
     as.list(transformations[nrow(transformations), ]),
     list(type = type, input = input, output = output)
   )
 
-  systems <- ome_coordinate_systems(path)
+  systems <- ome_cs_info(path)
   expect_identical(
     systems$axes[systems$name == output],
     systems$axes[systems$name == input]
@@ -29,7 +29,7 @@ test_that("a scale is added", {
   td <- local_example("0.6")
 
   expect_invisible(
-    ome_add_coordinate_transformation(
+    ome_ct_add(
       td,
       list(type = "scale", scale = c(2, 4)),
       output = "scaled"
@@ -42,7 +42,7 @@ test_that("a scale is added", {
 test_that("a translation is added", {
   td <- local_example("0.6")
 
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "translation", translation = c(10, -20)),
     output = "moved"
@@ -55,7 +55,7 @@ test_that("an affine transformation is added", {
   td <- local_example("0.6")
   affine <- rbind(c(0, -1, 100), c(1, 0, 0))
 
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "affine", affine = affine),
     output = "rotated"
@@ -78,7 +78,7 @@ test_that("a sequence is added", {
     )
   )
 
-  ome_add_coordinate_transformation(td, sequence, output = "chained")
+  ome_ct_add(td, sequence, output = "chained")
   expect_added(td, "sequence", "physical", "chained")
 
   members <- last_transformation(td)$transformations
@@ -97,7 +97,7 @@ test_that("a sequence of a single transformation is added", {
     transformations = list(list(type = "scale", scale = c(2, 2)))
   )
 
-  ome_add_coordinate_transformation(td, sequence, output = "chained")
+  ome_ct_add(td, sequence, output = "chained")
   expect_added(td, "sequence", "physical", "chained")
   expect_length(last_transformation(td)$transformations, 1)
 })
@@ -106,7 +106,7 @@ test_that("a transformation is added from another coordinate system", {
   td <- local_example("0.6")
 
   # from an existing one
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "scale", scale = c(2, 2)),
     output = "scaled",
@@ -115,7 +115,7 @@ test_that("a transformation is added from another coordinate system", {
   expect_added(td, "scale", "translation", "scaled")
 
   # from an added one
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "translation", translation = c(1, 1)),
     output = "moved",
@@ -127,18 +127,18 @@ test_that("a transformation is added from another coordinate system", {
 test_that("a transformation is added to a label", {
   td <- local_example("0.6")
   blobs <- file.path(td, "labels/blobs")
-  expect_identical(nrow(ome_coordinate_transformations(blobs)), 0L)
+  expect_identical(nrow(ome_ct_info(blobs)), 0L)
 
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     blobs,
     list(type = "translation", translation = c(5, 5)),
     output = "shifted"
   )
   expect_added(blobs, "translation", "physical", "shifted", valid = "label")
-  expect_identical(nrow(ome_coordinate_transformations(blobs)), 1L)
+  expect_identical(nrow(ome_ct_info(blobs)), 1L)
 
   # the image is not modified
-  expect_identical(nrow(ome_coordinate_transformations(td)), 5L)
+  expect_identical(nrow(ome_ct_info(td)), 5L)
 })
 
 # possible errors after addition ####
@@ -148,7 +148,7 @@ test_that("adding transformations requires OME-NGFF 0.6", {
     td <- local_example(version)
 
     expect_error(
-      ome_add_coordinate_transformation(
+      ome_ct_add(
         td,
         list(type = "scale", scale = c(1, 1)),
         output = "scaled"
@@ -170,7 +170,7 @@ test_that("transformations of spatialdata elements cannot be added yet", {
   )
   for (element in elements) {
     expect_error(
-      ome_add_coordinate_transformation(
+      ome_ct_add(
         element,
         list(type = "scale", scale = c(1, 1)),
         output = "scaled"
@@ -191,7 +191,7 @@ test_that("invalid coordinate systems", {
   scale <- list(type = "scale", scale = c(2, 2))
 
   expect_error(
-    ome_add_coordinate_transformation(
+    ome_ct_add(
       td,
       scale,
       output = "scaled",
@@ -200,23 +200,23 @@ test_that("invalid coordinate systems", {
     "input coordinate system 'nope' does not exist"
   )
   expect_error(
-    ome_add_coordinate_transformation(td, scale, output = "scale"),
+    ome_ct_add(td, scale, output = "scale"),
     "output coordinate system 'scale' already exists"
   )
   # the input cannot be the output
   expect_error(
-    ome_add_coordinate_transformation(td, scale, output = "physical"),
+    ome_ct_add(td, scale, output = "physical"),
     "output coordinate system 'physical' already exists"
   )
 
   # names are strings
   for (name in list(1, NA_character_, "", c("a", "b"))) {
     expect_error(
-      ome_add_coordinate_transformation(td, scale, output = name),
+      ome_ct_add(td, scale, output = name),
       "'output' must be the name of a coordinate system"
     )
     expect_error(
-      ome_add_coordinate_transformation(
+      ome_ct_add(
         td,
         scale,
         output = "scaled",
@@ -226,10 +226,10 @@ test_that("invalid coordinate systems", {
     )
   }
   expect_error(
-    ome_add_coordinate_transformation(td, scale, output = NULL),
+    ome_ct_add(td, scale, output = NULL),
     "'output' must be the name of a coordinate system"
   )
-  expect_error(ome_add_coordinate_transformation(td, scale), "output")
+  expect_error(ome_ct_add(td, scale), "output")
 
   expect_identical(read_zarr_json(td), before)
 })
@@ -239,7 +239,7 @@ test_that("invalid coordinate transformations", {
   before <- read_zarr_json(td)
 
   expect_error(
-    ome_add_coordinate_transformation(
+    ome_ct_add(
       td,
       list(type = "scale", scale = c(1, 1, 1)),
       output = "scaled"
@@ -247,7 +247,7 @@ test_that("invalid coordinate transformations", {
     "'scale' must have 2 value\\(s\\)"
   )
   expect_error(
-    ome_add_coordinate_transformation(
+    ome_ct_add(
       td,
       list(type = "rotation", rotation = 1),
       output = "rotated"
@@ -255,7 +255,7 @@ test_that("invalid coordinate transformations", {
     "type 'rotation' is not supported"
   )
   expect_error(
-    ome_add_coordinate_transformation(td, "scale", output = "scaled"),
+    ome_ct_add(td, "scale", output = "scaled"),
     "must be a named list with a 'type'"
   )
 
@@ -267,7 +267,7 @@ test_that("main metadata is preserved after addition", {
 
   # before and after
   before <- .read_multiscale_metadata(td)
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "scale", scale = c(2, 4)),
     output = "scaled"
@@ -301,15 +301,15 @@ test_that("main metadata is preserved after addition", {
 
 test_that("the intrinsic coordinate system is the default input", {
   td <- generate_image_v06()
-  expect_identical(nrow(ome_coordinate_transformations(td)), 0L)
+  expect_identical(nrow(ome_ct_info(td)), 0L)
 
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "scale", scale = c(2, 2, 1)),
     output = "aligned"
   )
   expect_added(td, "scale", "intrinsic", "aligned")
-  expect_identical(ome_coordinate_systems(td)$axes, rep("x,y,c", 2))
+  expect_identical(ome_cs_info(td)$axes, rep("x,y,c", 2))
 
   # a label written afterwards is linked, and the transformation is kept
   suppressMessages(
@@ -325,7 +325,7 @@ test_that("the intrinsic coordinate system is the default input", {
     )
   )
   expect_identical(
-    ome_coordinate_transformations(td)$type,
+    ome_ct_info(td)$type,
     c("scale", "identity")
   )
 })
@@ -334,14 +334,14 @@ test_that("the parameters follow the axes of the input", {
   td <- generate_image_v06()
 
   expect_error(
-    ome_add_coordinate_transformation(
+    ome_ct_add(
       td,
       list(type = "scale", scale = c(2, 2)),
       output = "aligned"
     ),
     "'scale' must have 3 value\\(s\\), one per axis of 'intrinsic' \\(x, y, c\\)"
   )
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "translation", translation = c(10, 20, 0)),
     output = "moved"

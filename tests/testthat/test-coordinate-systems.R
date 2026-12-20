@@ -5,7 +5,7 @@ test_that("coordinate systems of an OME-Zarr file are listed", {
   td <- local_example("0.6")
 
   # image
-  x <- ome_coordinate_systems(td)
+  x <- ome_cs_info(td)
   expect_s3_class(x, "data.frame")
   expect_named(x, c("name", "axes", "intrinsic"))
   expect_identical(
@@ -16,7 +16,7 @@ test_that("coordinate systems of an OME-Zarr file are listed", {
   expect_identical(x$intrinsic, c(TRUE, FALSE, FALSE, FALSE, FALSE))
 
   # labels
-  x <- ome_coordinate_systems(file.path(td, "labels/blobs"))
+  x <- ome_cs_info(file.path(td, "labels/blobs"))
   expect_identical(x$name, "physical")
   expect_identical(x$axes, "y,x")
   expect_true(x$intrinsic)
@@ -33,7 +33,7 @@ test_that("coordinate systems of an image written by romeo are listed", {
     storage_options = list(chunk_dim = c(16, 16, 1))
   )
 
-  x <- ome_coordinate_systems(td)
+  x <- ome_cs_info(td)
   expect_identical(x$name, "intrinsic")
   expect_identical(x$axes, "x,y,c")
   expect_true(x$intrinsic)
@@ -44,7 +44,7 @@ test_that("coordinate systems require OME-NGFF 0.6", {
     td <- local_example(version)
 
     expect_error(
-      ome_coordinate_systems(td),
+      ome_cs_info(td),
       paste0("require OME-NGFF 0.6, found version ", version)
     )
   }
@@ -62,7 +62,7 @@ test_that("coordinate systems of spatialdata elements are not supported yet", {
   )
   for (element in elements) {
     expect_error(
-      ome_coordinate_systems(element),
+      ome_cs_info(element),
       "require OME-NGFF 0.6, found version 0.5-dev-spatialdata"
     )
   }

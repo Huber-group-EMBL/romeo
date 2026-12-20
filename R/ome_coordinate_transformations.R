@@ -17,8 +17,8 @@
 #'                           package = "romeo")
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
-#' ome_coordinate_transformations(td)
-ome_coordinate_transformations <- function(path, s3_client = NULL) {
+#' ome_ct_info(td)
+ome_ct_info <- function(path, s3_client = NULL) {
   multiscale <- .read_multiscale_metadata(path, s3_client = s3_client)
 
   transformations <- multiscale$coordinateTransformations
@@ -60,7 +60,7 @@ ome_coordinate_transformations <- function(path, s3_client = NULL) {
 #' @param transformation The transformation, a named list with its `type` and
 #' parameters. Scale, translation and affine transformations keep the axes of
 #' the `input`. Their parameters follow the order of these axes (see
-#' [ome_coordinate_systems()]), so axes that should not change (e.g. channels)
+#' [ome_cs_info()]), so axes that should not change (e.g. channels)
 #' need a value too (1 for a scale, 0 for a translation). The supported types
 #' are:
 #' * `list(type = "scale", scale = c(0.5, 0.5))`: scale factors, greater than 0.
@@ -73,7 +73,7 @@ ome_coordinate_transformations <- function(path, s3_client = NULL) {
 #' @param output Name of the new coordinate system, it should not exist yet.
 #' @param input Name of the coordinate system to transform. By default, the
 #' intrinsic coordinate system, i.e. the one the datasets (resolution levels)
-#' are transformed to (see [ome_coordinate_systems()]).
+#' are transformed to (see [ome_cs_info()]).
 #'
 #' @returns `path`, invisibly.
 #'
@@ -86,21 +86,21 @@ ome_coordinate_transformations <- function(path, s3_client = NULL) {
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
 #'
-#' ome_add_coordinate_transformation(
+#' ome_ct_add(
 #'   td,
 #'   transformation = list(type = "scale", scale = c(2, 2)),
 #'   output = "scaled"
 #' )
-#' ome_coordinate_transformations(td)
-#' ome_coordinate_systems(td)
-ome_add_coordinate_transformation <- function(
-    path,
-    transformation,
-    output,
-    input = NULL
+#' ome_ct_info(td)
+#' ome_cs_info(td)
+ome_ct_add <- function(
+  path,
+  transformation,
+  output,
+  input = NULL
 ) {
   multiscale <- .read_multiscale_metadata(path)
-  
+
   # input coordinate system
   input <- input %||% .get_intrinsic_name(multiscale)
   .check_coordinate_system_name(input, "input")
@@ -111,17 +111,17 @@ ome_add_coordinate_transformation <- function(
   if (is.null(input_cs)) {
     stop("The input coordinate system '", input, "' does not exist")
   }
-  
+
   # output coordinate system, it has the axes of the input
   .check_coordinate_system_name(output, "output")
   if (output %in% vapply(multiscale$coordinateSystems, `[[`, "", "name")) {
     stop("The output coordinate system '", output, "' already exists")
   }
   output_cs <- list(name = output, axes = input_cs$axes)
-  
+
   # transformation
   ct <- .make_transformation(transformation, input_cs, output_cs)
-  
+
   multiscale$coordinateSystems <- c(
     multiscale$coordinateSystems,
     list(output_cs)
@@ -130,9 +130,9 @@ ome_add_coordinate_transformation <- function(
     multiscale$coordinateTransformations,
     list(ct)
   )
-  
+
   .write_multiscale_metadata(path, multiscale)
-  
+
   invisible(path)
 }
 
@@ -150,7 +150,7 @@ ome_add_coordinate_transformation <- function(
 #' @param path Path to the OME-Zarr file. For the transformations of a label,
 #' use the path of its group (`<path>/labels/<name>`).
 #' @param output Name of the coordinate system the transformation maps to, as
-#' listed by [ome_coordinate_transformations()].
+#' listed by [ome_ct_info()].
 #'
 #' @returns `path`, invisibly.
 #'
@@ -163,17 +163,17 @@ ome_add_coordinate_transformation <- function(
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
 #'
-#' ome_remove_coordinate_transformation(td, output = "scale")
-#' ome_coordinate_transformations(td)
-#' ome_coordinate_systems(td)
-ome_remove_coordinate_transformation <- function(path, output) {
+#' ome_ct_remove(td, output = "scale")
+#' ome_ct_info(td)
+#' ome_cs_info(td)
+ome_ct_remove <- function(path, output) {
   multiscale <- .read_multiscale_metadata(path)
-  
+
   .check_coordinate_system_name(output, "output")
   if (identical(output, .get_intrinsic_name(multiscale))) {
     stop("The intrinsic coordinate system '", output, "' cannot be removed")
   }
-  
+
   # transformations to the coordinate system (of this group)
   transformations <- multiscale$coordinateTransformations
   is_to_output <- vapply(
@@ -184,7 +184,7 @@ ome_remove_coordinate_transformation <- function(path, output) {
   if (!any(is_to_output)) {
     stop("There is no transformation to the coordinate system '", output, "'")
   }
-  
+
   # transformations from the coordinate system
   is_from_output <- vapply(
     transformations,
@@ -205,7 +205,7 @@ ome_remove_coordinate_transformation <- function(path, output) {
       ". Remove these first"
     )
   }
-  
+
   # the field is not allowed to be empty
   multiscale$coordinateTransformations <- if (all(is_to_output)) {
     NULL
@@ -216,9 +216,9 @@ ome_remove_coordinate_transformation <- function(path, output) {
     function(cs) !identical(cs$name, output),
     multiscale$coordinateSystems
   )
-  
+
   .write_multiscale_metadata(path, multiscale)
-  
+
   invisible(path)
 }
 
@@ -236,16 +236,16 @@ ome_remove_coordinate_transformation <- function(path, output) {
 
 #' @keywords internal
 .make_transformation <- function(
-    spec,
-    input,
-    output,
-    where = "transformation",
-    nested = FALSE
+  spec,
+  input,
+  output,
+  where = "transformation",
+  nested = FALSE
 ) {
   if (!is.list(spec) || is.null(names(spec))) {
     .stop_transformation(where, "must be a named list with a 'type'")
   }
-  
+
   # type
   type <- spec[["type"]]
   if (!is.character(type) || length(type) != 1L || is.na(type)) {
@@ -263,7 +263,7 @@ ome_remove_coordinate_transformation <- function(path, output) {
   if (nested && type == "sequence") {
     .stop_transformation(where, "a sequence cannot contain a sequence")
   }
-  
+
   # dimensionality: both coordinate systems have the same number of axes
   n_input <- length(.get_axis_names(input))
   n_output <- length(.get_axis_names(output))
@@ -281,7 +281,7 @@ ome_remove_coordinate_transformation <- function(path, output) {
       ". Scale, translation and affine transformations keep the axes"
     )
   }
-  
+
   # fields: the parameters are named as the type (except for a sequence)
   field <- if (type == "sequence") "transformations" else type
   unexpected <- setdiff(names(spec), c("type", field))
@@ -301,7 +301,7 @@ ome_remove_coordinate_transformation <- function(path, output) {
   if (is.null(value)) {
     .stop_transformation(where, "'", field, "' is missing")
   }
-  
+
   parameters <- switch(
     type,
     scale = .make_numeric_vector(value, input, where, "scale", positive = TRUE),
@@ -310,10 +310,7 @@ ome_remove_coordinate_transformation <- function(path, output) {
     sequence = .make_sequence(value, input, output, where)
   )
   setNames(
-    list(type, 
-         parameters, 
-         list(name = input$name), 
-         list(name = output$name)), 
+    list(type, parameters, list(name = input$name), list(name = output$name)),
     c("type", field, "input", "output")
   )
 }
@@ -424,4 +421,3 @@ ome_remove_coordinate_transformation <- function(path, output) {
 .stop_transformation <- function(where, ...) {
   stop(where, ": ", ..., call. = FALSE)
 }
-

@@ -8,7 +8,7 @@ test_that("removing transformations requires OME-NGFF 0.6", {
     td <- local_example(version)
 
     expect_error(
-      ome_remove_coordinate_transformation(td, "scale"),
+      ome_ct_remove(td, "scale"),
       paste0("require OME-NGFF 0.6, found version ", version)
     )
   }
@@ -26,7 +26,7 @@ test_that("transformations of spatialdata elements cannot be removed yet", {
   )
   for (element in elements) {
     expect_error(
-      ome_remove_coordinate_transformation(element, "scale"),
+      ome_ct_remove(element, "scale"),
       "require OME-NGFF 0.6, found version 0.5-dev-spatialdata"
     )
   }
@@ -50,8 +50,8 @@ test_that("adding and removing a transformation restores the metadata", {
     td <- local_example("0.6")
     before <- .read_multiscale_metadata(td)
 
-    ome_add_coordinate_transformation(td, spec, output = "new")
-    expect_invisible(ome_remove_coordinate_transformation(td, "new"))
+    ome_ct_add(td, spec, output = "new")
+    expect_invisible(ome_ct_remove(td, "new"))
 
     expect_equal(.read_multiscale_metadata(td), before)
     expect_identical(ome_validate(td), "image")
@@ -63,13 +63,13 @@ test_that("a transformation of the file is removed with its coordinate system", 
   td <- local_example("0.6")
   before <- .read_multiscale_metadata(td)
 
-  ome_remove_coordinate_transformation(td, "scale")
+  ome_ct_remove(td, "scale")
   expect_identical(
-    ome_coordinate_transformations(td)$type,
+    ome_ct_info(td)$type,
     c("translation", "affine", "sequence", "identity")
   )
   expect_identical(
-    ome_coordinate_systems(td)$name,
+    ome_cs_info(td)$name,
     c("physical", "translation", "affine", "sequence")
   )
   expect_identical(ome_validate(td), "image")
@@ -84,33 +84,33 @@ test_that("a transformation of the file is removed with its coordinate system", 
 
   # the link to the label is not removed with the others
   for (output in c("translation", "affine", "sequence")) {
-    ome_remove_coordinate_transformation(td, output)
+    ome_ct_remove(td, output)
   }
-  transformations <- ome_coordinate_transformations(td)
+  transformations <- ome_ct_info(td)
   expect_identical(transformations$type, "identity")
   expect_identical(transformations$output, "labels/blobs:physical")
-  expect_identical(ome_coordinate_systems(td)$name, "physical")
+  expect_identical(ome_cs_info(td)$name, "physical")
   expect_identical(ome_validate(td), "image")
 })
 
 test_that("the field of the transformations is dropped when it is empty", {
   td <- generate_image_v06()
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "scale", scale = c(2, 2, 1)),
     output = "aligned"
   )
-  ome_remove_coordinate_transformation(td, "aligned")
+  ome_ct_remove(td, "aligned")
 
   expect_false(
     "coordinateTransformations" %in% names(.read_multiscale_metadata(td))
   )
-  expect_identical(nrow(ome_coordinate_transformations(td)), 0L)
-  expect_identical(ome_coordinate_systems(td)$name, "intrinsic")
+  expect_identical(nrow(ome_ct_info(td)), 0L)
+  expect_identical(ome_cs_info(td)$name, "intrinsic")
   expect_identical(ome_validate(td), "image")
 
   # transformations can be added again, and labels are linked
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "scale", scale = c(2, 2, 1)),
     output = "aligned"
@@ -128,7 +128,7 @@ test_that("the field of the transformations is dropped when it is empty", {
     )
   )
   expect_identical(
-    ome_coordinate_transformations(td)$type,
+    ome_ct_info(td)$type,
     c("scale", "identity")
   )
 })
@@ -137,30 +137,30 @@ test_that("a transformation of a label is removed", {
   td <- local_example("0.6")
   blobs <- file.path(td, "labels/blobs")
 
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     blobs,
     list(type = "translation", translation = c(5, 5)),
     output = "shifted"
   )
-  expect_identical(nrow(ome_coordinate_transformations(blobs)), 1L)
+  expect_identical(nrow(ome_ct_info(blobs)), 1L)
 
-  ome_remove_coordinate_transformation(blobs, "shifted")
-  expect_identical(nrow(ome_coordinate_transformations(blobs)), 0L)
-  expect_identical(ome_coordinate_systems(blobs)$name, "physical")
+  ome_ct_remove(blobs, "shifted")
+  expect_identical(nrow(ome_ct_info(blobs)), 0L)
+  expect_identical(ome_cs_info(blobs)$name, "physical")
   expect_identical(ome_validate(blobs), "label")
 
   # the image is not modified
-  expect_identical(nrow(ome_coordinate_transformations(td)), 5L)
+  expect_identical(nrow(ome_ct_info(td)), 5L)
 })
 
 test_that("coordinate systems are removed after the ones transformed from them", {
   td <- local_example("0.6")
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "scale", scale = c(2, 2)),
     output = "scaled"
   )
-  ome_add_coordinate_transformation(
+  ome_ct_add(
     td,
     list(type = "translation", translation = c(1, 1)),
     output = "moved",
@@ -169,15 +169,15 @@ test_that("coordinate systems are removed after the ones transformed from them",
   before <- read_zarr_json(td)
 
   expect_error(
-    ome_remove_coordinate_transformation(td, "scaled"),
+    ome_ct_remove(td, "scaled"),
     "'scaled' is the input of the transformation\\(s\\) to: moved"
   )
   expect_identical(read_zarr_json(td), before)
 
-  ome_remove_coordinate_transformation(td, "moved")
-  ome_remove_coordinate_transformation(td, "scaled")
+  ome_ct_remove(td, "moved")
+  ome_ct_remove(td, "scaled")
   expect_identical(
-    ome_coordinate_transformations(td)$output,
+    ome_ct_info(td)$output,
     c("scale", "translation", "affine", "sequence", "labels/blobs:physical")
   )
 })
@@ -188,25 +188,25 @@ test_that("invalid removals are errors and the file is untouched", {
 
   # the datasets are transformed to the intrinsic coordinate system
   expect_error(
-    ome_remove_coordinate_transformation(td, "physical"),
+    ome_ct_remove(td, "physical"),
     "intrinsic coordinate system 'physical' cannot be removed"
   )
   expect_error(
-    ome_remove_coordinate_transformation(td, "nope"),
+    ome_ct_remove(td, "nope"),
     "no transformation to the coordinate system 'nope'"
   )
   # the link to the label is in another group
   expect_error(
-    ome_remove_coordinate_transformation(td, "labels/blobs:physical"),
+    ome_ct_remove(td, "labels/blobs:physical"),
     "no transformation to the coordinate system 'labels/blobs:physical'"
   )
   for (name in list(1, NA_character_, "", c("a", "b"), NULL)) {
     expect_error(
-      ome_remove_coordinate_transformation(td, name),
+      ome_ct_remove(td, name),
       "'output' must be the name of a coordinate system"
     )
   }
-  expect_error(ome_remove_coordinate_transformation(td), "output")
+  expect_error(ome_ct_remove(td), "output")
 
   expect_identical(read_zarr_json(td), before)
 })

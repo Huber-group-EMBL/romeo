@@ -17,8 +17,8 @@
 #'                           package = "romeo")
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
-#' ome_coordinate_systems(td)
-ome_coordinate_systems <- function(path, s3_client = NULL) {
+#' ome_cs_info(td)
+ome_cs_info <- function(path, s3_client = NULL) {
   multiscale <- .read_multiscale_metadata(path, s3_client = s3_client)
   coordinate_systems <- multiscale$coordinateSystems
 

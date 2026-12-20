@@ -119,5 +119,5 @@ ome_nuc_th <- ome_write(nuc_th,
                         storage_options = list(chunk_dim = c(64,64)),
                         label_name = "nuclei_segmentation",
                         type = "label")
-#> An image pyramid was found at '/tmp/RtmpDNRI7z/file1a97637184fc.ome.zarr', writing labels to 'labels/nuclei_segmentation'
+#> An image pyramid was found at '/tmp/RtmpC96Hoq/file1ac66343758a.ome.zarr', writing labels to 'labels/nuclei_segmentation'
 ```

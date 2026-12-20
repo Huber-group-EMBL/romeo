@@ -104,12 +104,12 @@ optionally, a unit (e.g. <code>micrometer</code>).</p>
 <span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu">withr</span><span class="fu">::</span><span class="fu"><a href="https://withr.r-lib.org/reference/with_tempfile.html" class="external-link">local_tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".ome.zarr"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/unzip.html" class="external-link">unzip</a></span><span class="op">(</span><span class="va">omezarrzip</span>, exdir <span class="op">=</span> <span class="va">td</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/ome_coordinate_systems.html">ome_coordinate_systems()</a></code> takes the path to the file and
-returns a <code>data.frame</code> with one row per coordinate system:
-its <code>name</code>, its <code>axes</code> and whether it is the
+<p><code><a href="../reference/ome_cs_info.html">ome_cs_info()</a></code> takes the path to the file and returns a
+<code>data.frame</code> with one row per coordinate system: its
+<code>name</code>, its <code>axes</code> and whether it is the
 <code>intrinsic</code> one.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_coordinate_systems.html">ome_coordinate_systems</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_cs_info.html">ome_cs_info</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##          name axes intrinsic</span></span>
 <span><span class="co">## 1    physical  y,x      TRUE</span></span>
 <span><span class="co">## 2       scale  y,x     FALSE</span></span>
@@ -119,7 +119,7 @@ its <code>name</code>, its <code>axes</code> and whether it is the
 <p>Labels are listed in the same way, using the path of the label
 group:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_coordinate_systems.html">ome_coordinate_systems</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">td</span>, <span class="st">"labels/blobs"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_cs_info.html">ome_cs_info</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">td</span>, <span class="st">"labels/blobs"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##       name axes intrinsic</span></span>
 <span><span class="co">## 1 physical  y,x      TRUE</span></span></code></pre>
 <p>Files with an OME-NGFF version older than 0.6 do not have named
@@ -130,12 +130,11 @@ coordinate systems, so listing them is an error.</p>
 </h2>
 <p>A <strong>coordinate transformation</strong> maps a coordinate system
 to another one, e.g. with a scaling or a translation.
-<code><a href="../reference/ome_coordinate_transformations.html">ome_coordinate_transformations()</a></code> returns a
-<code>data.frame</code> with one row per transformation: its
-<code>type</code>, its <code>input</code> and its
-<code>output</code>.</p>
+<code><a href="../reference/ome_ct_info.html">ome_ct_info()</a></code> returns a <code>data.frame</code> with one
+row per transformation: its <code>type</code>, its <code>input</code>
+and its <code>output</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_coordinate_transformations.html">ome_coordinate_transformations</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##          type    input                output</span></span>
 <span><span class="co">## 1       scale physical                 scale</span></span>
 <span><span class="co">## 2 translation physical           translation</span></span>
@@ -146,6 +145,80 @@ to another one, e.g. with a scaling or a translation.
 coordinate system: a scale, a translation, an affine transformation, a
 sequence of all three and a link to the <code>physical</code> coordinate
 system of the label of the image (<code>labels/blobs</code>).</p>
+<div class="section level3">
+<h3 id="adding-transformations">Adding transformations<a class="anchor" aria-label="anchor" href="#adding-transformations"></a>
+</h3>
+<p><code><a href="../reference/ome_ct_add.html">ome_ct_add()</a></code> adds a transformation from a coordinate
+system (the <code>input</code>, by default the intrinsic one) to a new
+coordinate system (the <code>output</code>), which has the axes of the
+input. The transformation is a list with its <code>type</code> and its
+parameters, which have one value per axis of the input (<code>y</code>
+and <code>x</code> here).</p>
+<p>A scale transformation:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_ct_add.html">ome_ct_add</a></span><span class="op">(</span></span>
+<span>  <span class="va">td</span>,</span>
+<span>  transformation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"scale"</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  output <span class="op">=</span> <span class="st">"scale_new"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>An affine transformation is a matrix with one row per axis and one
+column per axis plus one, for the translation. This one rotates by 90
+degrees and shifts <code>y</code> by 100:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">affine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">100</span>,</span>
+<span>    <span class="fl">1</span>,  <span class="fl">0</span>,   <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  nrow <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  byrow <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_ct_add.html">ome_ct_add</a></span><span class="op">(</span></span>
+<span>  <span class="va">td</span>,</span>
+<span>  transformation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"affine"</span>, affine <span class="op">=</span> <span class="va">affine</span><span class="op">)</span>,</span>
+<span>  output <span class="op">=</span> <span class="st">"affine_new"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Both transformations are now listed, and their output coordinate
+systems exist:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##          type    input                output</span></span>
+<span><span class="co">## 1       scale physical                 scale</span></span>
+<span><span class="co">## 2 translation physical           translation</span></span>
+<span><span class="co">## 3      affine physical                affine</span></span>
+<span><span class="co">## 4    sequence physical              sequence</span></span>
+<span><span class="co">## 5    identity physical labels/blobs:physical</span></span>
+<span><span class="co">## 6       scale physical             scale_new</span></span>
+<span><span class="co">## 7      affine physical            affine_new</span></span></code></pre>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_cs_info.html">ome_cs_info</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##          name axes intrinsic</span></span>
+<span><span class="co">## 1    physical  y,x      TRUE</span></span>
+<span><span class="co">## 2       scale  y,x     FALSE</span></span>
+<span><span class="co">## 3 translation  y,x     FALSE</span></span>
+<span><span class="co">## 4      affine  y,x     FALSE</span></span>
+<span><span class="co">## 5    sequence  y,x     FALSE</span></span>
+<span><span class="co">## 6   scale_new  y,x     FALSE</span></span>
+<span><span class="co">## 7  affine_new  y,x     FALSE</span></span></code></pre>
+</div>
+<div class="section level3">
+<h3 id="removing-transformations">Removing transformations<a class="anchor" aria-label="anchor" href="#removing-transformations"></a>
+</h3>
+<p><code><a href="../reference/ome_ct_remove.html">ome_ct_remove()</a></code> removes the transformation to a
+coordinate system, given by its name (the <code>output</code>), together
+with that coordinate system. Here, we remove the two transformations
+added above:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ome_ct_remove.html">ome_ct_remove</a></span><span class="op">(</span><span class="va">td</span>, output <span class="op">=</span> <span class="st">"scale_new"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_ct_remove.html">ome_ct_remove</a></span><span class="op">(</span><span class="va">td</span>, output <span class="op">=</span> <span class="st">"affine_new"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">td</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##          type    input                output</span></span>
+<span><span class="co">## 1       scale physical                 scale</span></span>
+<span><span class="co">## 2 translation physical           translation</span></span>
+<span><span class="co">## 3      affine physical                affine</span></span>
+<span><span class="co">## 4    sequence physical              sequence</span></span>
+<span><span class="co">## 5    identity physical labels/blobs:physical</span></span></code></pre>
+<p>The intrinsic coordinate system cannot be removed, nor can a
+coordinate system that is the input of another transformation.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="appendix">Appendix<a class="anchor" aria-label="anchor" href="#appendix"></a>

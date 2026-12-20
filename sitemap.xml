@@ -10,8 +10,10 @@
 <url><loc>https://huber-group-embl.github.io/romeo/index.html</loc></url>
 <url><loc>https://huber-group-embl.github.io/romeo/reference/extract_levels.html</loc></url>
 <url><loc>https://huber-group-embl.github.io/romeo/reference/index.html</loc></url>
-<url><loc>https://huber-group-embl.github.io/romeo/reference/ome_coordinate_systems.html</loc></url>
-<url><loc>https://huber-group-embl.github.io/romeo/reference/ome_coordinate_transformations.html</loc></url>
+<url><loc>https://huber-group-embl.github.io/romeo/reference/ome_cs_info.html</loc></url>
+<url><loc>https://huber-group-embl.github.io/romeo/reference/ome_ct_add.html</loc></url>
+<url><loc>https://huber-group-embl.github.io/romeo/reference/ome_ct_info.html</loc></url>
+<url><loc>https://huber-group-embl.github.io/romeo/reference/ome_ct_remove.html</loc></url>
 <url><loc>https://huber-group-embl.github.io/romeo/reference/ome_read.html</loc></url>
 <url><loc>https://huber-group-embl.github.io/romeo/reference/ome_validate.html</loc></url>
 <url><loc>https://huber-group-embl.github.io/romeo/reference/ome_write.html</loc></url>

@@ -32,14 +32,14 @@ dir.create(td)
 unzip(omezarrzip, exdir = td)
 ```
 
-[`ome_coordinate_systems()`](https://huber-group-embl.github.io/romeo/reference/ome_coordinate_systems.md)
+[`ome_cs_info()`](https://huber-group-embl.github.io/romeo/reference/ome_cs_info.md)
 takes the path to the file and returns a `data.frame` with one row per
 coordinate system: its `name`, its `axes` and whether it is the
 `intrinsic` one.
 
 ``` r
 
-ome_coordinate_systems(td)
+ome_cs_info(td)
 ```
 
     ##          name axes intrinsic
@@ -53,7 +53,7 @@ Labels are listed in the same way, using the path of the label group:
 
 ``` r
 
-ome_coordinate_systems(file.path(td, "labels/blobs"))
+ome_cs_info(file.path(td, "labels/blobs"))
 ```
 
     ##       name axes intrinsic
@@ -66,13 +66,13 @@ coordinate systems, so listing them is an error.
 
 A **coordinate transformation** maps a coordinate system to another one,
 e.g. with a scaling or a translation.
-[`ome_coordinate_transformations()`](https://huber-group-embl.github.io/romeo/reference/ome_coordinate_transformations.md)
+[`ome_ct_info()`](https://huber-group-embl.github.io/romeo/reference/ome_ct_info.md)
 returns a `data.frame` with one row per transformation: its `type`, its
 `input` and its `output`.
 
 ``` r
 
-ome_coordinate_transformations(td)
+ome_ct_info(td)
 ```
 
     ##          type    input                output
@@ -86,6 +86,100 @@ This file defines five transformations from the `physical` coordinate
 system: a scale, a translation, an affine transformation, a sequence of
 all three and a link to the `physical` coordinate system of the label of
 the image (`labels/blobs`).
+
+### Adding transformations
+
+[`ome_ct_add()`](https://huber-group-embl.github.io/romeo/reference/ome_ct_add.md)
+adds a transformation from a coordinate system (the `input`, by default
+the intrinsic one) to a new coordinate system (the `output`), which has
+the axes of the input. The transformation is a list with its `type` and
+its parameters, which have one value per axis of the input (`y` and `x`
+here).
+
+A scale transformation:
+
+``` r
+
+ome_ct_add(
+  td,
+  transformation = list(type = "scale", scale = c(2, 2)),
+  output = "scale_new"
+)
+```
+
+An affine transformation is a matrix with one row per axis and one
+column per axis plus one, for the translation. This one rotates by 90
+degrees and shifts `y` by 100:
+
+``` r
+
+affine <- matrix(
+  c(0, -1, 100,
+    1,  0,   0),
+  nrow = 2,
+  byrow = TRUE
+)
+ome_ct_add(
+  td,
+  transformation = list(type = "affine", affine = affine),
+  output = "affine_new"
+)
+```
+
+Both transformations are now listed, and their output coordinate systems
+exist:
+
+``` r
+
+ome_ct_info(td)
+```
+
+    ##          type    input                output
+    ## 1       scale physical                 scale
+    ## 2 translation physical           translation
+    ## 3      affine physical                affine
+    ## 4    sequence physical              sequence
+    ## 5    identity physical labels/blobs:physical
+    ## 6       scale physical             scale_new
+    ## 7      affine physical            affine_new
+
+``` r
+
+ome_cs_info(td)
+```
+
+    ##          name axes intrinsic
+    ## 1    physical  y,x      TRUE
+    ## 2       scale  y,x     FALSE
+    ## 3 translation  y,x     FALSE
+    ## 4      affine  y,x     FALSE
+    ## 5    sequence  y,x     FALSE
+    ## 6   scale_new  y,x     FALSE
+    ## 7  affine_new  y,x     FALSE
+
+### Removing transformations
+
+[`ome_ct_remove()`](https://huber-group-embl.github.io/romeo/reference/ome_ct_remove.md)
+removes the transformation to a coordinate system, given by its name
+(the `output`), together with that coordinate system. Here, we remove
+the two transformations added above:
+
+``` r
+
+ome_ct_remove(td, output = "scale_new")
+ome_ct_remove(td, output = "affine_new")
+ome_ct_info(td)
+```
+
+    ##          type    input                output
+    ## 1       scale physical                 scale
+    ## 2 translation physical           translation
+    ## 3      affine physical                affine
+    ## 4    sequence physical              sequence
+    ## 5    identity physical labels/blobs:physical
+
+The intrinsic coordinate system cannot be removed, nor can a coordinate
+system that is the input of another transformation.
 
 ## Appendix
 

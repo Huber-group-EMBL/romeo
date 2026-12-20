@@ -77,7 +77,14 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
 #' @keywords internal
 .read_multiscale_metadata <- function(path, s3_client = NULL) {
   group_attributes <- Rarr::read_zarr_attributes(path, s3_client = s3_client)
-  ome_version <- .get_version(group_attributes) %||% "unknown"
+  .parse_multiscale_metadata(group_attributes)
+}
+
+# The multiscale metadata of the attributes of a group (as in the `metadata`
+# attribute of an `ome_zarr` object), only for OME-NGFF 0.6.
+#' @keywords internal
+.parse_multiscale_metadata <- function(metadata) {
+  ome_version <- .get_version(metadata) %||% "unknown"
   if (!identical(ome_version, "0.6")) {
     stop(
       "Coordinate systems and transformations require OME-NGFF 0.6, ",
@@ -86,5 +93,5 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
     )
   }
 
-  .get_scales(group_attributes, ome_version)
+  .get_scales(metadata, ome_version)
 }

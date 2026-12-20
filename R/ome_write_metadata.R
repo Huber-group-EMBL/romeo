@@ -190,21 +190,12 @@ NULL
   meta
 }
 
+# The attributes of a group with the multiscale metadata replaced, nothing is
+# written to disk.
 #' @keywords internal
-.write_multiscale_metadata <- function(path, multiscale) {
-  group_attributes <- Rarr::read_zarr_attributes(path)
-  group_attributes[["ome"]][["multiscales"]][[1]] <- multiscale
-  zarr_version <- .set_zarr_format("0.6")
-  Rarr::write_zarr_attributes(
-    path,
-    list(ome = NULL),
-    zarr_version = zarr_version
-  )
-  Rarr::write_zarr_attributes(
-    path,
-    group_attributes,
-    zarr_version = zarr_version
-  )
+.write_multiscale_metadata <- function(metadata, multiscale) {
+  metadata[["ome"]][["multiscales"]][[1]] <- multiscale
+  metadata
 }
 
 

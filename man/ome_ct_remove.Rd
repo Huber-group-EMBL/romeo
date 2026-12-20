@@ -2,19 +2,19 @@
 % Please edit documentation in R/ome_coordinate_transformations.R
 \name{ome_ct_remove}
 \alias{ome_ct_remove}
-\title{Remove a coordinate transformation from an OME-Zarr file}
+\title{Remove a coordinate transformation from an OME-Zarr object}
 \usage{
-ome_ct_remove(path, output)
+ome_ct_remove(x, output)
 }
 \arguments{
-\item{path}{Path to the OME-Zarr file. For the transformations of a label,
-use the path of its group (\verb{<path>/labels/<name>}).}
+\item{x}{An \code{ome_zarr} object, as returned by \code{\link[=ome_read]{ome_read()}}.}
 
 \item{output}{Name of the coordinate system the transformation maps to, as
 listed by \code{\link[=ome_ct_info]{ome_ct_info()}}.}
 }
 \value{
-\code{path}, invisibly.
+\code{x}, with the transformation and the coordinate system removed from
+its metadata.
 }
 \description{
 Removes the transformation to a coordinate system, together with this
@@ -22,6 +22,9 @@ coordinate system. Coordinate transformations are only part of the metadata
 from OME-NGFF 0.6 onwards.
 }
 \details{
+The transformation is removed from the metadata of the object, which is
+returned. The file is not modified.
+
 The intrinsic coordinate system cannot be removed, nor can a coordinate
 system that is the input of another transformation (remove these first).
 Transformations to the coordinate system of another group, e.g. the link to
@@ -33,8 +36,9 @@ omezarrzip <- system.file("extdata",
                           package = "romeo")
 dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)
+x <- ome_read(td)
 
-ome_ct_remove(td, output = "scale")
-ome_ct_info(td)
-ome_cs_info(td)
+x <- ome_ct_remove(x, output = "scale")
+ome_ct_info(x)
+ome_cs_info(x)
 }

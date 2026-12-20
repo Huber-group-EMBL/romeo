@@ -7,10 +7,7 @@
 ome_ct_info(x, s3_client = NULL)
 }
 \arguments{
-\item{x}{An \code{ome_zarr} object, as returned by \code{\link[=ome_read]{ome_read()}}. Its coordinate
-transformations are parsed from its metadata, the file is not read. The path
-to an OME-Zarr file is also accepted, its metadata is then read from the
-file.}
+\item{x}{An \code{ome_zarr} object.}
 
 \item{s3_client}{Object created by \code{\link[paws.storage:s3]{paws.storage::s3()}}. Only required for a
 file on S3. Leave as \code{NULL} for a file on local storage.}

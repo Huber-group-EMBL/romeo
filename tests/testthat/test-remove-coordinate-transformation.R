@@ -4,21 +4,12 @@ read_zarr_json <- function(path) {
   readBin(file, "raw", file.size(file))
 }
 test_that("removing transformations requires OME-NGFF 0.6", {
-  older <- c("0.4" = "v04", "0.5" = "v05")
-  for (i in seq_along(older)) {
-    td <- withr::local_tempfile()
-    utils::unzip(
-      system.file(
-        "extdata",
-        paste0("test_ngff_image_", older[i], ".ome.zarr.zip"),
-        package = "romeo"
-      ),
-      exdir = td
-    )
+  for (version in c("0.4", "0.5")) {
+    td <- local_example(version)
 
     expect_error(
       ome_remove_coordinate_transformation(td, "scale"),
-      paste0("require OME-NGFF 0.6, found version ", names(older)[i])
+      paste0("require OME-NGFF 0.6, found version ", version)
     )
   }
 })
@@ -56,7 +47,7 @@ test_that("adding and removing a transformation restores the metadata", {
   )
 
   for (spec in specs) {
-    td <- local_example_v06()
+    td <- local_example("0.6")
     before <- .read_multiscale_metadata(td)
 
     ome_add_coordinate_transformation(td, spec, output = "new")
@@ -69,7 +60,7 @@ test_that("adding and removing a transformation restores the metadata", {
 })
 
 test_that("a transformation of the file is removed with its coordinate system", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
   before <- .read_multiscale_metadata(td)
 
   ome_remove_coordinate_transformation(td, "scale")
@@ -103,7 +94,7 @@ test_that("a transformation of the file is removed with its coordinate system", 
 })
 
 test_that("the field of the transformations is dropped when it is empty", {
-  td <- local_image_v06()
+  td <- generate_image_v06()
   ome_add_coordinate_transformation(
     td,
     list(type = "scale", scale = c(2, 2, 1)),
@@ -143,7 +134,7 @@ test_that("the field of the transformations is dropped when it is empty", {
 })
 
 test_that("a transformation of a label is removed", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
   blobs <- file.path(td, "labels/blobs")
 
   ome_add_coordinate_transformation(
@@ -163,7 +154,7 @@ test_that("a transformation of a label is removed", {
 })
 
 test_that("coordinate systems are removed after the ones transformed from them", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
   ome_add_coordinate_transformation(
     td,
     list(type = "scale", scale = c(2, 2)),
@@ -192,7 +183,7 @@ test_that("coordinate systems are removed after the ones transformed from them",
 })
 
 test_that("invalid removals are errors and the file is untouched", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
   before <- read_zarr_json(td)
 
   # the datasets are transformed to the intrinsic coordinate system

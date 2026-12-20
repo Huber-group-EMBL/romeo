@@ -26,7 +26,7 @@ last_transformation <- function(path) {
 # adding transformations ####
 
 test_that("a scale is added", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
 
   expect_invisible(
     ome_add_coordinate_transformation(
@@ -40,7 +40,7 @@ test_that("a scale is added", {
 })
 
 test_that("a translation is added", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
 
   ome_add_coordinate_transformation(
     td,
@@ -52,7 +52,7 @@ test_that("a translation is added", {
 })
 
 test_that("an affine transformation is added", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
   affine <- rbind(c(0, -1, 100), c(1, 0, 0))
 
   ome_add_coordinate_transformation(
@@ -68,7 +68,7 @@ test_that("an affine transformation is added", {
 })
 
 test_that("a sequence is added", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
   sequence <- list(
     type = "sequence",
     transformations = list(
@@ -91,7 +91,7 @@ test_that("a sequence is added", {
 })
 
 test_that("a sequence of a single transformation is added", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
   sequence <- list(
     type = "sequence",
     transformations = list(list(type = "scale", scale = c(2, 2)))
@@ -103,8 +103,8 @@ test_that("a sequence of a single transformation is added", {
 })
 
 test_that("a transformation is added from another coordinate system", {
-  td <- local_example_v06()
-  
+  td <- local_example("0.6")
+
   # from an existing one
   ome_add_coordinate_transformation(
     td,
@@ -113,7 +113,7 @@ test_that("a transformation is added from another coordinate system", {
     input = "translation"
   )
   expect_added(td, "scale", "translation", "scaled")
-  
+
   # from an added one
   ome_add_coordinate_transformation(
     td,
@@ -125,10 +125,10 @@ test_that("a transformation is added from another coordinate system", {
 })
 
 test_that("a transformation is added to a label", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
   blobs <- file.path(td, "labels/blobs")
   expect_identical(nrow(ome_coordinate_transformations(blobs)), 0L)
-  
+
   ome_add_coordinate_transformation(
     blobs,
     list(type = "translation", translation = c(5, 5)),
@@ -136,7 +136,7 @@ test_that("a transformation is added to a label", {
   )
   expect_added(blobs, "translation", "physical", "shifted", valid = "label")
   expect_identical(nrow(ome_coordinate_transformations(blobs)), 1L)
-  
+
   # the image is not modified
   expect_identical(nrow(ome_coordinate_transformations(td)), 5L)
 })
@@ -144,25 +144,16 @@ test_that("a transformation is added to a label", {
 # possible errors after addition ####
 
 test_that("adding transformations requires OME-NGFF 0.6", {
-  older <- c("0.4" = "v04", "0.5" = "v05")
-  for (i in seq_along(older)) {
-    td <- withr::local_tempfile()
-    utils::unzip(
-      system.file(
-        "extdata",
-        paste0("test_ngff_image_", older[i], ".ome.zarr.zip"),
-        package = "romeo"
-      ),
-      exdir = td
-    )
-    
+  for (version in c("0.4", "0.5")) {
+    td <- local_example(version)
+
     expect_error(
       ome_add_coordinate_transformation(
         td,
         list(type = "scale", scale = c(1, 1)),
         output = "scaled"
       ),
-      paste0("require OME-NGFF 0.6, found version ", names(older)[i])
+      paste0("require OME-NGFF 0.6, found version ", version)
     )
   }
 })
@@ -171,7 +162,7 @@ test_that("adding transformations requires OME-NGFF 0.6", {
 # (0.5-dev-spatialdata) are supported
 test_that("transformations of spatialdata elements cannot be added yet", {
   skip_if_not_installed("spatialdataR")
-  
+
   blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
   elements <- c(
     file.path(blobs, "images", "blobs_multiscale_image"),
@@ -195,7 +186,7 @@ read_zarr_json <- function(path) {
 }
 
 test_that("invalid coordinate systems", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
   before <- read_zarr_json(td)
   scale <- list(type = "scale", scale = c(2, 2))
 
@@ -244,7 +235,7 @@ test_that("invalid coordinate systems", {
 })
 
 test_that("invalid coordinate transformations", {
-  td <- local_example_v06()
+  td <- local_example("0.6")
   before <- read_zarr_json(td)
 
   expect_error(
@@ -272,8 +263,8 @@ test_that("invalid coordinate transformations", {
 })
 
 test_that("main metadata is preserved after addition", {
-  td <- local_example_v06()
-  
+  td <- local_example("0.6")
+
   # before and after
   before <- .read_multiscale_metadata(td)
   ome_add_coordinate_transformation(
@@ -282,7 +273,7 @@ test_that("main metadata is preserved after addition", {
     output = "scaled"
   )
   after <- .read_multiscale_metadata(td)
-  
+
   # same metadata elements between before and after
   expect_equal(after$datasets, before$datasets)
   expect_equal(after$name, before$name)
@@ -301,7 +292,7 @@ test_that("main metadata is preserved after addition", {
     after$coordinateTransformations,
     length(before$coordinateTransformations) + 1
   )
-  
+
   # still readable
   x <- ome_read(td)
   expect_length(x, 5)
@@ -309,9 +300,9 @@ test_that("main metadata is preserved after addition", {
 })
 
 test_that("the intrinsic coordinate system is the default input", {
-  td <- local_image_v06()
+  td <- generate_image_v06()
   expect_identical(nrow(ome_coordinate_transformations(td)), 0L)
-  
+
   ome_add_coordinate_transformation(
     td,
     list(type = "scale", scale = c(2, 2, 1)),
@@ -319,7 +310,7 @@ test_that("the intrinsic coordinate system is the default input", {
   )
   expect_added(td, "scale", "intrinsic", "aligned")
   expect_identical(ome_coordinate_systems(td)$axes, rep("x,y,c", 2))
-  
+
   # a label written afterwards is linked, and the transformation is kept
   suppressMessages(
     ome_write(
@@ -340,8 +331,8 @@ test_that("the intrinsic coordinate system is the default input", {
 })
 
 test_that("the parameters follow the axes of the input", {
-  td <- local_image_v06()
-  
+  td <- generate_image_v06()
+
   expect_error(
     ome_add_coordinate_transformation(
       td,

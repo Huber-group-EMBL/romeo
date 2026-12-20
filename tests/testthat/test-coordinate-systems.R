@@ -2,13 +2,7 @@ library(utils)
 library(withr)
 
 test_that("coordinate systems of an OME-Zarr file are listed", {
-  omezarrzip <- system.file(
-    "extdata",
-    "test_ngff_image_v06.ome.zarr.zip",
-    package = "romeo"
-  )
-  td <- withr::local_tempfile()
-  unzip(omezarrzip, exdir = td)
+  td <- local_example("0.6")
 
   # image
   x <- ome_coordinate_systems(td)
@@ -46,19 +40,12 @@ test_that("coordinate systems of an image written by romeo are listed", {
 })
 
 test_that("coordinate systems require OME-NGFF 0.6", {
-  older <- c("0.4" = "v04", "0.5" = "v05")
-  for (i in seq_along(older)) {
-    omezarrzip <- system.file(
-      "extdata",
-      paste0("test_ngff_image_", older[i], ".ome.zarr.zip"),
-      package = "romeo"
-    )
-    td <- withr::local_tempfile()
-    unzip(omezarrzip, exdir = td)
+  for (version in c("0.4", "0.5")) {
+    td <- local_example(version)
 
     expect_error(
       ome_coordinate_systems(td),
-      paste0("require OME-NGFF 0.6, found version ", names(older)[i])
+      paste0("require OME-NGFF 0.6, found version ", version)
     )
   }
 })

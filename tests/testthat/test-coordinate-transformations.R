@@ -2,13 +2,7 @@ library(utils)
 library(withr)
 
 test_that("coordinate transformations of an OME-Zarr file are listed", {
-  omezarrzip <- system.file(
-    "extdata",
-    "test_ngff_image_v06.ome.zarr.zip",
-    package = "romeo"
-  )
-  td <- withr::local_tempfile()
-  unzip(omezarrzip, exdir = td)
+  td <- local_example("0.6")
 
   x <- ome_coordinate_transformations(td)
   expect_s3_class(x, "data.frame")
@@ -27,13 +21,7 @@ test_that("coordinate transformations of an OME-Zarr file are listed", {
 
 # the transformations of the datasets are not listed
 test_that("only transformations between coordinate systems are listed", {
-  omezarrzip <- system.file(
-    "extdata",
-    "test_ngff_image_v06.ome.zarr.zip",
-    package = "romeo"
-  )
-  td <- withr::local_tempfile()
-  unzip(omezarrzip, exdir = td)
+  td <- local_example("0.6")
 
   # labels
   x <- ome_coordinate_transformations(file.path(td, "labels/blobs"))
@@ -55,19 +43,12 @@ test_that("only transformations between coordinate systems are listed", {
 })
 
 test_that("coordinate transformations require OME-NGFF 0.6", {
-  older <- c("0.4" = "v04", "0.5" = "v05")
-  for (i in seq_along(older)) {
-    omezarrzip <- system.file(
-      "extdata",
-      paste0("test_ngff_image_", older[i], ".ome.zarr.zip"),
-      package = "romeo"
-    )
-    td <- withr::local_tempfile()
-    unzip(omezarrzip, exdir = td)
+  for (version in c("0.4", "0.5")) {
+    td <- local_example(version)
 
     expect_error(
       ome_coordinate_transformations(td),
-      paste0("require OME-NGFF 0.6, found version ", names(older)[i])
+      paste0("require OME-NGFF 0.6, found version ", version)
     )
   }
 })

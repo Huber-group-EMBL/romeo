@@ -19,7 +19,7 @@
 #' unzip(omezarrzip, exdir = td)
 #' ome_coordinate_transformations(td)
 ome_coordinate_transformations <- function(path, s3_client = NULL) {
-  multiscale <- .read_multiscale_06(path, s3_client = s3_client)
+  multiscale <- .read_multiscale_metadata(path, s3_client = s3_client)
 
   transformations <- multiscale$coordinateTransformations
   data.frame(

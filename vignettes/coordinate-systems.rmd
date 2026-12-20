@@ -78,6 +78,64 @@ scale, a translation, an affine transformation, a sequence of all three and a
 link to the `physical` coordinate system of the label of the image
 (`labels/blobs`).
 
+## Adding transformations
+
+`ome_add_coordinate_transformation()` adds a transformation from a coordinate
+system (the `input`, by default the intrinsic one) to a new coordinate system
+(the `output`), which has the axes of the input. The transformation is a list
+with its `type` and its parameters, which have one value per axis of the input
+(`y` and `x` here).
+
+A scale transformation:
+
+```{r add_scale}
+ome_add_coordinate_transformation(
+  td,
+  transformation = list(type = "scale", scale = c(2, 2)),
+  output = "scale_new"
+)
+```
+
+An affine transformation is a matrix with one row per axis and one column per
+axis plus one, for the translation. This one rotates by 90 degrees and shifts
+`y` by 100:
+
+```{r add_affine}
+affine <- matrix(
+  c(0, -1, 100,
+    1,  0,   0),
+  nrow = 2,
+  byrow = TRUE
+)
+ome_add_coordinate_transformation(
+  td,
+  transformation = list(type = "affine", affine = affine),
+  output = "affine_new"
+)
+```
+
+Both transformations are now listed, and their output coordinate systems exist:
+
+```{r list_added}
+ome_coordinate_transformations(td)
+ome_coordinate_systems(td)
+```
+
+## Removing transformations
+
+`ome_remove_coordinate_transformation()` removes the transformation to a
+coordinate system, given by its name (the `output`), together with that
+coordinate system. Here, we remove the two transformations added above:
+
+```{r remove}
+ome_remove_coordinate_transformation(td, output = "scale_new")
+ome_remove_coordinate_transformation(td, output = "affine_new")
+ome_coordinate_transformations(td)
+```
+
+The intrinsic coordinate system cannot be removed, nor can a coordinate system
+that is the input of another transformation.
+
 # Appendix
 
 ## Session info {.unnumbered}

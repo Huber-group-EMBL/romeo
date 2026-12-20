@@ -19,7 +19,7 @@
 #' unzip(omezarrzip, exdir = td)
 #' ome_coordinate_systems(td)
 ome_coordinate_systems <- function(path, s3_client = NULL) {
-  multiscale <- .read_multiscale_06(path, s3_client = s3_client)
+  multiscale <- .read_multiscale_metadata(path, s3_client = s3_client)
   coordinate_systems <- multiscale$coordinateSystems
 
   name <- vapply(coordinate_systems, function(cs) cs$name, character(1))
@@ -37,3 +37,381 @@ ome_coordinate_systems <- function(path, s3_client = NULL) {
     intrinsic = name == .get_intrinsic_name(multiscale)
   )
 }
+
+#' Add a coordinate transformation to an OME-Zarr file
+#'
+#' Adds a transformation from an existing coordinate system (the `input`) to a
+#' new coordinate system (the `output`), which is created with the axes of the
+#' `input`. Coordinate transformations are only part of the metadata from
+#' OME-NGFF 0.6 onwards.
+#'
+#' @param path Path to the OME-Zarr file. For the transformations of a label,
+#' use the path of its group (`<path>/labels/<name>`).
+#' @param transformation The transformation, a named list with its `type` and
+#' parameters. Scale, translation and affine transformations keep the axes of
+#' the `input`. Their parameters follow the order of these axes (see
+#' [ome_coordinate_systems()]), so axes that should not change (e.g. channels)
+#' need a value too (1 for a scale, 0 for a translation). The supported types
+#' are:
+#' * `list(type = "scale", scale = c(0.5, 0.5))`: scale factors, greater than 0.
+#' * `list(type = "translation", translation = c(10, 20))`: offsets.
+#' * `list(type = "affine", affine = rbind(c(0, -1, 100), c(1, 0, 0)))`: a
+#' matrix with one row per axis and one column per axis plus one, for the
+#' translation.
+#' * `list(type = "sequence", transformations = list(<transformation>, ...))`:
+#' transformations applied in order, that are not sequences.
+#' @param output Name of the new coordinate system, it should not exist yet.
+#' @param input Name of the coordinate system to transform. By default, the
+#' intrinsic coordinate system, i.e. the one the datasets (resolution levels)
+#' are transformed to (see [ome_coordinate_systems()]).
+#'
+#' @returns `path`, invisibly.
+#'
+#' @export
+#'
+#' @examples
+#' omezarrzip <- system.file("extdata",
+#'                           "test_ngff_image_v06.ome.zarr.zip",
+#'                           package = "romeo")
+#' dir.create(td <- tempfile())
+#' unzip(omezarrzip, exdir = td)
+#'
+#' ome_add_coordinate_transformation(
+#'   td,
+#'   transformation = list(type = "scale", scale = c(2, 2)),
+#'   output = "scaled"
+#' )
+#' ome_coordinate_transformations(td)
+#' ome_coordinate_systems(td)
+ome_add_coordinate_transformation <- function(
+    path,
+    transformation,
+    output,
+    input = NULL
+) {
+  multiscale <- .read_multiscale_metadata(path)
+  
+  # input coordinate system
+  input <- input %||% .get_intrinsic_name(multiscale)
+  .check_coordinate_system_name(input, "input")
+  input_cs <- Find(
+    function(cs) identical(cs$name, input),
+    multiscale$coordinateSystems
+  )
+  if (is.null(input_cs)) {
+    stop("The input coordinate system '", input, "' does not exist")
+  }
+  
+  # output coordinate system, it has the axes of the input
+  .check_coordinate_system_name(output, "output")
+  if (output %in% vapply(multiscale$coordinateSystems, `[[`, "", "name")) {
+    stop("The output coordinate system '", output, "' already exists")
+  }
+  output_cs <- list(name = output, axes = input_cs$axes)
+  
+  # transformation
+  ct <- .make_transformation(transformation, input_cs, output_cs)
+  
+  multiscale$coordinateSystems <- c(
+    multiscale$coordinateSystems,
+    list(output_cs)
+  )
+  multiscale$coordinateTransformations <- c(
+    multiscale$coordinateTransformations,
+    list(ct)
+  )
+  
+  .write_multiscale_metadata(path, multiscale)
+  
+  invisible(path)
+}
+
+#' Remove a coordinate transformation from an OME-Zarr file
+#'
+#' Removes the transformation to a coordinate system, together with this
+#' coordinate system. Coordinate transformations are only part of the metadata
+#' from OME-NGFF 0.6 onwards.
+#'
+#' The intrinsic coordinate system cannot be removed, nor can a coordinate
+#' system that is the input of another transformation (remove these first).
+#' Transformations to the coordinate system of another group, e.g. the link to
+#' a label, cannot be removed either.
+#'
+#' @param path Path to the OME-Zarr file. For the transformations of a label,
+#' use the path of its group (`<path>/labels/<name>`).
+#' @param output Name of the coordinate system the transformation maps to, as
+#' listed by [ome_coordinate_transformations()].
+#'
+#' @returns `path`, invisibly.
+#'
+#' @export
+#'
+#' @examples
+#' omezarrzip <- system.file("extdata",
+#'                           "test_ngff_image_v06.ome.zarr.zip",
+#'                           package = "romeo")
+#' dir.create(td <- tempfile())
+#' unzip(omezarrzip, exdir = td)
+#'
+#' ome_remove_coordinate_transformation(td, output = "scale")
+#' ome_coordinate_transformations(td)
+#' ome_coordinate_systems(td)
+ome_remove_coordinate_transformation <- function(path, output) {
+  multiscale <- .read_multiscale_metadata(path)
+  
+  .check_coordinate_system_name(output, "output")
+  if (identical(output, .get_intrinsic_name(multiscale))) {
+    stop("The intrinsic coordinate system '", output, "' cannot be removed")
+  }
+  
+  # transformations to the coordinate system (of this group)
+  transformations <- multiscale$coordinateTransformations
+  is_to_output <- vapply(
+    transformations,
+    function(ct) is.null(ct$output$path) && identical(ct$output$name, output),
+    logical(1)
+  )
+  if (!any(is_to_output)) {
+    stop("There is no transformation to the coordinate system '", output, "'")
+  }
+  
+  # transformations from the coordinate system
+  is_from_output <- vapply(
+    transformations,
+    function(ct) is.null(ct$input$path) && identical(ct$input$name, output),
+    logical(1)
+  )
+  if (any(is_from_output)) {
+    dependents <- vapply(
+      transformations[is_from_output],
+      function(ct) .get_ct_reference(ct$output),
+      character(1)
+    )
+    stop(
+      "The coordinate system '",
+      output,
+      "' is the input of the transformation(s) to: ",
+      toString(dependents),
+      ". Remove these first"
+    )
+  }
+  
+  # the field is not allowed to be empty
+  multiscale$coordinateTransformations <- if (all(is_to_output)) {
+    NULL
+  } else {
+    transformations[!is_to_output]
+  }
+  multiscale$coordinateSystems <- Filter(
+    function(cs) !identical(cs$name, output),
+    multiscale$coordinateSystems
+  )
+  
+  .write_multiscale_metadata(path, multiscale)
+  
+  invisible(path)
+}
+
+#' @keywords internal
+.check_coordinate_system_name <- function(name, argument) {
+  if (
+    !is.character(name) || length(name) != 1L || is.na(name) || !nzchar(name)
+  ) {
+    stop("'", argument, "' must be the name of a coordinate system")
+  }
+}
+
+# Coordinate transformations that can be added to an OME-Zarr file.
+.SUPPORTED_TRANSFORMATIONS <- c("scale", "translation", "affine", "sequence")
+
+#' @keywords internal
+.make_transformation <- function(
+    spec,
+    input,
+    output,
+    where = "transformation",
+    nested = FALSE
+) {
+  if (!is.list(spec) || is.null(names(spec))) {
+    .stop_transformation(where, "must be a named list with a 'type'")
+  }
+  
+  # type
+  type <- spec[["type"]]
+  if (!is.character(type) || length(type) != 1L || is.na(type)) {
+    .stop_transformation(where, "'type' must be a string")
+  }
+  if (!type %in% .SUPPORTED_TRANSFORMATIONS) {
+    .stop_transformation(
+      where,
+      "type '",
+      type,
+      "' is not supported, use one of: ",
+      toString(.SUPPORTED_TRANSFORMATIONS)
+    )
+  }
+  if (nested && type == "sequence") {
+    .stop_transformation(where, "a sequence cannot contain a sequence")
+  }
+  
+  # dimensionality: both coordinate systems have the same number of axes
+  n_input <- length(.get_axis_names(input))
+  n_output <- length(.get_axis_names(output))
+  if (n_input != n_output) {
+    .stop_transformation(
+      where,
+      "the input coordinate system '",
+      input$name,
+      "' has ",
+      n_input,
+      " axes, but the output '",
+      output$name,
+      "' has ",
+      n_output,
+      ". Scale, translation and affine transformations keep the axes"
+    )
+  }
+  
+  # fields: the parameters are named as the type (except for a sequence)
+  field <- if (type == "sequence") "transformations" else type
+  unexpected <- setdiff(names(spec), c("type", field))
+  if (length(unexpected)) {
+    .stop_transformation(
+      where,
+      "unexpected field(s) for a ",
+      type,
+      ": ",
+      toString(paste0("'", unexpected, "'")),
+      ". Only 'type' and '",
+      field,
+      "' are allowed"
+    )
+  }
+  value <- spec[[field]]
+  if (is.null(value)) {
+    .stop_transformation(where, "'", field, "' is missing")
+  }
+  
+  parameters <- switch(
+    type,
+    scale = .make_numeric_vector(value, input, where, "scale", positive = TRUE),
+    translation = .make_numeric_vector(value, input, where, "translation"),
+    affine = .make_affine_matrix(value, input, output, where),
+    sequence = .make_sequence(value, input, output, where)
+  )
+  setNames(
+    list(type, 
+         parameters, 
+         list(name = input$name), 
+         list(name = output$name)), 
+    c("type", field, "input", "output")
+  )
+}
+
+# names of the axes of a coordinate system, in order
+.get_axis_names <- function(coordinate_system) {
+  if (!length(coordinate_system$axes)) {
+    stop(
+      "coordinate system '",
+      coordinate_system$name,
+      "' has no axes",
+      call. = FALSE
+    )
+  }
+  vapply(coordinate_system$axes, function(axis) axis$name, character(1))
+}
+
+#' @keywords internal
+.make_numeric_vector <- function(x, input, where, name, positive = FALSE) {
+  axes <- .get_axis_names(input)
+  if (!is.numeric(x) || !is.null(dim(x))) {
+    .stop_transformation(where, "'", name, "' must be a numeric vector")
+  }
+  if (length(x) != length(axes)) {
+    .stop_transformation(
+      where,
+      "'",
+      name,
+      "' must have ",
+      length(axes),
+      " value(s), one per axis of '",
+      input$name,
+      "' (",
+      toString(axes),
+      "), got ",
+      length(x)
+    )
+  }
+  if (!all(is.finite(x))) {
+    .stop_transformation(where, "'", name, "' must only contain finite values")
+  }
+  if (positive && !all(x > 0)) {
+    .stop_transformation(
+      where,
+      "'",
+      name,
+      "' must only contain values greater than 0"
+    )
+  }
+  as.list(as.numeric(x))
+}
+
+#' @keywords internal
+.make_affine_matrix <- function(x, input, output, where) {
+  n_rows <- length(.get_axis_names(output))
+  n_cols <- length(.get_axis_names(input)) + 1L
+  if (!is.matrix(x) || !is.numeric(x)) {
+    .stop_transformation(where, "'affine' must be a numeric matrix")
+  }
+  if (nrow(x) != n_rows || ncol(x) != n_cols) {
+    .stop_transformation(
+      where,
+      "'affine' must be a ",
+      n_rows,
+      " x ",
+      n_cols,
+      " matrix (one row per axis of '",
+      output$name,
+      "', one column per axis of '",
+      input$name,
+      "' and one for the translation), got ",
+      nrow(x),
+      " x ",
+      ncol(x)
+    )
+  }
+  if (!all(is.finite(x))) {
+    .stop_transformation(where, "'affine' must only contain finite values")
+  }
+  # array of rows
+  lapply(seq_len(nrow(x)), function(i) as.list(as.numeric(x[i, ])))
+}
+
+#' @keywords internal
+.make_sequence <- function(x, input, output, where) {
+  if (!is.list(x) || !is.null(names(x))) {
+    .stop_transformation(
+      where,
+      "'transformations' must be an unnamed list of transformations (a ",
+      "single transformation should be wrapped in list())"
+    )
+  }
+  if (!length(x)) {
+    .stop_transformation(where, "'transformations' must not be empty")
+  }
+  lapply(seq_along(x), function(i) {
+    .make_transformation(
+      x[[i]],
+      input,
+      output,
+      where = sprintf("%s$transformations[[%d]]", where, i),
+      nested = TRUE
+    )
+  })
+}
+
+#' @keywords internal
+.stop_transformation <- function(where, ...) {
+  stop(where, ": ", ..., call. = FALSE)
+}
+

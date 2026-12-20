@@ -30,6 +30,12 @@
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/romeo.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="../articles/coordinate-systems.html">Coordinate systems and transformations in `romeo`</a></li>
+  </ul>
+</li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -62,7 +68,7 @@ Manukyan</h4>
       MDC-BIMSB<br><a class="author_email" href="mailto:#"></a><a href="mailto:artur-man@hotmail.com" class="email">artur-man@hotmail.com</a>
       </address>
                   
-            <h4 data-toc-skip class="date">19 December 2026</h4>
+            <h4 data-toc-skip class="date">20 December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/Huber-group-EMBL/romeo/blob/main/vignettes/romeo.rmd" class="external-link"><code>vignettes/romeo.rmd</code></a></small>
       <div class="d-none name"><code>romeo.rmd</code></div>
@@ -426,7 +432,7 @@ the image.</p>
 <span>  type <span class="op">=</span> <span class="st">"label"</span>,</span>
 <span>  label_name <span class="op">=</span> <span class="st">"blobs"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## An image pyramid was found at '/tmp/RtmpQBQD4O/file1b1e6a684ae4.ome.zarr', writing labels to 'labels/blobs'</span></span></code></pre>
+<pre><code><span><span class="co">## An image pyramid was found at '/tmp/RtmpsoBWtY/file1c14560aa365.ome.zarr', writing labels to 'labels/blobs'</span></span></code></pre>
 <p>We can now visualize both the image and its corresponding labels side
 by side.</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
@@ -466,7 +472,7 @@ image-label specifications</a> for more information.</p>
 <div class="section level3">
 <h3 class="unnumbered" id="session-info">Session info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h3>
-<pre><code><span><span class="co">## R Under development (unstable) (2026-12-17 r91109)</span></span>
+<pre><code><span><span class="co">## R Under development (unstable) (2026-12-18 r91114)</span></span>
 <span><span class="co">## Platform: x86_64-pc-linux-gnu</span></span>
 <span><span class="co">## Running under: Ubuntu 26.04.1 LTS</span></span>
 <span><span class="co">## </span></span>

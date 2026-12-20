@@ -82,7 +82,8 @@ ome_write(
 
 - label_name:
 
-  The name of the label data.
+  The name of the label data. If an image pyramid already exists at
+  `path`, the label is written to `labels/<label_name>`.
 
 - label_metadata:
 
@@ -118,5 +119,5 @@ ome_nuc_th <- ome_write(nuc_th,
                         storage_options = list(chunk_dim = c(64,64)),
                         label_name = "nuclei_segmentation",
                         type = "label")
-#> An image pyramid was found at '/tmp/RtmpxhEgTT/file19f450ac0c1f.ome.zarr', writing labels to 'labels/nuclei_segmentation'
+#> An image pyramid was found at '/tmp/RtmpDNRI7z/file1a97637184fc.ome.zarr', writing labels to 'labels/nuclei_segmentation'
 ```

@@ -420,7 +420,7 @@ ome_nuc_th <- ome_write(
 )
 ```
 
-    ## An image pyramid was found at '/tmp/RtmpQBQD4O/file1b1e6a684ae4.ome.zarr', writing labels to 'labels/blobs'
+    ## An image pyramid was found at '/tmp/RtmpsoBWtY/file1c14560aa365.ome.zarr', writing labels to 'labels/blobs'
 
 We can now visualize both the image and its corresponding labels side by
 side.
@@ -467,7 +467,7 @@ ome_nuc_th <- ome_write(
 
 ### Session info
 
-    ## R Under development (unstable) (2026-12-17 r91109)
+    ## R Under development (unstable) (2026-12-18 r91114)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 

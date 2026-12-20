@@ -2,6 +2,10 @@
 
 ## Validate, read & write OME-Zarr data in R
 
+- [`ome_coordinate_systems()`](https://huber-group-embl.github.io/romeo/reference/ome_coordinate_systems.md)
+  : List the coordinate systems of an OME-Zarr file
+- [`ome_coordinate_transformations()`](https://huber-group-embl.github.io/romeo/reference/ome_coordinate_transformations.md)
+  : List the coordinate transformations of an OME-Zarr file
 - [`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md)
   : Read a multiscale OME-Zarr file
 - [`ome_validate()`](https://huber-group-embl.github.io/romeo/reference/ome_validate.md)

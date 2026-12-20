@@ -17,6 +17,10 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/romeo.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/coordinate-systems.html">Coordinate systems and transformations in `romeo`</a></li>
+  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/Huber-group-EMBL/romeo/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -118,7 +122,8 @@ supported for writing.</p></dd>
 
 
 <dt id="arg-label-name">label_name<a class="anchor" aria-label="anchor" href="#arg-label-name"></a></dt>
-<dd><p>The name of the label data.</p></dd>
+<dd><p>The name of the label data. If an image pyramid already
+exists at <code>path</code>, the label is written to <code>labels/&lt;label_name&gt;</code>.</p></dd>
 
 
 <dt id="arg-label-metadata">label_metadata<a class="anchor" aria-label="anchor" href="#arg-label-metadata"></a></dt>
@@ -155,7 +160,7 @@ image or label pyramid.</p>
 <span class="r-in"><span>                        storage_options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>chunk_dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">64</span>,<span class="fl">64</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                        label_name <span class="op">=</span> <span class="st">"nuclei_segmentation"</span>,</span></span>
 <span class="r-in"><span>                        type <span class="op">=</span> <span class="st">"label"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> An image pyramid was found at '/tmp/RtmpxhEgTT/file19f450ac0c1f.ome.zarr', writing labels to 'labels/nuclei_segmentation'</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> An image pyramid was found at '/tmp/RtmpDNRI7z/file1a97637184fc.ome.zarr', writing labels to 'labels/nuclei_segmentation'</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

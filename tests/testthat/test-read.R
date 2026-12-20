@@ -19,6 +19,15 @@ test_that("parse ome version", {
   }
 })
 
+test_that("the metadata of the file is kept", {
+  for (version in c("0.4", "0.5", "0.6")) {
+    td <- local_example(version)
+
+    x <- ome_read(td)
+    expect_identical(attr(x, "metadata"), Rarr::read_zarr_attributes(td))
+  }
+})
+
 test_that("read spatialdata elements", {
   skip_if_not_installed("spatialdataR")
 

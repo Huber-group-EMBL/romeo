@@ -69,6 +69,7 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
   if (!is.null(dim_names)) {
     attr(x, "dim_names") <- dim_names
   }
+  attr(x, "metadata") <- group_attributes
 
   x
 }

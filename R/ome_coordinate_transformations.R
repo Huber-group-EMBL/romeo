@@ -1,8 +1,12 @@
-#' List the coordinate transformations of an OME-Zarr file
+#' List the coordinate transformations of an OME-Zarr object
 #'
 #' Coordinate transformations map a coordinate system to another one. They are
 #' only part of the metadata from OME-NGFF 0.6 onwards.
 #'
+#' @param x An `ome_zarr` object, as returned by [ome_read()]. Its coordinate
+#' transformations are parsed from its metadata, the file is not read. The path
+#' to an OME-Zarr file is also accepted, its metadata is then read from the
+#' file.
 #' @inheritParams ome_read
 #'
 #' @returns A `data.frame` with one row per coordinate transformation: its
@@ -17,9 +21,30 @@
 #'                           package = "romeo")
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
+#' x <- ome_read(td)
+#' ome_ct_info(x)
+#'
+#' # the path to the file can also be given
 #' ome_ct_info(td)
-ome_ct_info <- function(path, s3_client = NULL) {
-  multiscale <- .read_multiscale_metadata(path, s3_client = s3_client)
+ome_ct_info <- function(x, s3_client = NULL) {
+  if (inherits(x, "ome_zarr")) {
+    metadata <- attr(x, "metadata")
+    if (is.null(metadata)) {
+      stop("The ome_zarr object has no metadata, read it with ome_read()")
+    }
+  } else {
+    metadata <- Rarr::read_zarr_attributes(x, s3_client = s3_client)
+  }
+
+  ome_version <- .get_version(metadata) %||% "unknown"
+  if (!identical(ome_version, "0.6")) {
+    stop(
+      "Coordinate systems and transformations require OME-NGFF 0.6, ",
+      "found version ",
+      ome_version
+    )
+  }
+  multiscale <- .get_scales(metadata, ome_version)
 
   transformations <- multiscale$coordinateTransformations
   data.frame(

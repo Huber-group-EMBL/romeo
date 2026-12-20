@@ -45,18 +45,21 @@ dir.create(td)
 unzip(omezarrzip, exdir = td)
 ```
 
-`ome_cs_info()` takes the path to the file and returns a `data.frame`
-with one row per coordinate system: its `name`, its `axes` and whether it is the
-`intrinsic` one.
+`ome_cs_info()` takes an `ome_zarr` object, as returned by `ome_read()`, and
+returns a `data.frame` with one row per coordinate system: its `name`, its
+`axes` and whether it is the `intrinsic` one. The coordinate systems are parsed
+from the metadata of the object.
 
 ```{r list}
-ome_cs_info(td)
+x <- ome_read(td)
+ome_cs_info(x)
 ```
 
-Labels are listed in the same way, using the path of the label group:
+Labels are listed in the same way, using the object read from the label group:
 
 ```{r list_label}
-ome_cs_info(file.path(td, "labels/blobs"))
+x <- ome_read(file.path(td, "labels/blobs"))
+ome_cs_info(x)
 ```
 
 Files with an OME-NGFF version older than 0.6 do not have named coordinate
@@ -70,7 +73,8 @@ scaling or a translation. `ome_ct_info()` returns a
 `output`.
 
 ```{r list_transformations}
-ome_ct_info(td)
+x <- ome_read(td)
+ome_ct_info(x)
 ```
 
 This file defines five transformations from the `physical` coordinate system: a
@@ -114,11 +118,13 @@ ome_ct_add(
 )
 ```
 
-Both transformations are now listed, and their output coordinate systems exist:
+The metadata of `x` was read before the change, so the file is read again to
+list both transformations and their output coordinate systems:
 
 ```{r list_added}
-ome_ct_info(td)
-ome_cs_info(td)
+x <- ome_read(td)
+ome_ct_info(x)
+ome_cs_info(x)
 ```
 
 ## Removing transformations
@@ -128,9 +134,10 @@ coordinate system, given by its name (the `output`), together with that
 coordinate system. Here, we remove the two transformations added above:
 
 ```{r remove}
+x <- ome_read(td)
 ome_ct_remove(td, output = "scale_new")
 ome_ct_remove(td, output = "affine_new")
-ome_ct_info(td)
+ome_ct_info(x)
 ```
 
 The intrinsic coordinate system cannot be removed, nor can a coordinate system

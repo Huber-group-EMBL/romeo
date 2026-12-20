@@ -19,9 +19,8 @@
 #' (e.g. chunks)
 #' @param type The type of OME pyramid written: 'image' (default) or 'label'.
 #' @param label_name The name of the label data. If an image pyramid already
-#' exists at `path`, the label is written to `labels/<label_name>` and, from
-#' 0.6, the intrinsic coordinate system of the image is linked to the one of
-#' the label.
+#' exists at `path`, the label is written to `labels/<label_name>`.
+#' 
 #' @param label_metadata label metadata added to attributes.
 #'
 #' @returns An object of `ome_zarr` (OME-Zarr) class representing an

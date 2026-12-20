@@ -1,10 +1,7 @@
 #' List the coordinate transformations of an OME-Zarr file
 #'
 #' Coordinate transformations map a coordinate system to another one. They are
-#' only part of the metadata from OME-NGFF 0.6 onwards. Only the transformations
-#' between coordinate systems (`coordinateTransformations` of the multiscales)
-#' are listed, not the ones that map the datasets (resolution levels) to the
-#' intrinsic coordinate system.
+#' only part of the metadata from OME-NGFF 0.6 onwards.
 #'
 #' @inheritParams ome_read
 #'

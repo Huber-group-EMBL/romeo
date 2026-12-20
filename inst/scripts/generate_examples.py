@@ -19,6 +19,7 @@ from ome_zarr import OMEZarrImage, OMEZarrLabels, OMEZarrMultiscale
 from ome_zarr_models.v06.coordinate_transforms import (
     Affine,
     CoordinateSystem,
+    Identity,
     Scale,
     Sequence,
     Translation,
@@ -34,7 +35,8 @@ blobs = np.digitize(data, bins=thresholds)
 scale_factors = (2, 4, 8, 16)
 
 # coordinate systems and the transformations to them from the intrinsic
-# ("physical") one, only available from 0.6
+# ("physical") one, only available from 0.6. The intrinsic coordinate system
+# of the image is also linked to the one of its (nested) labels.
 scale = {"type": "scale", "scale": [0.5, 0.5]}
 translation = {"type": "translation", "translation": [10.0, 20.0]}
 affine = {"type": "affine", "affine": [[0.0, -1.0, 100.0], [1.0, 0.0, 0.0]]}
@@ -63,6 +65,14 @@ coordinate_transformations = tuple(
         (Affine, affine),
         (Sequence, sequence),
     ]
+) + (
+    Identity.model_validate(
+        {
+            "type": "identity",
+            "input": {"name": "physical"},
+            "output": {"name": "physical", "path": "labels/blobs"},
+        }
+    ),
 )
 
 for version in ["0.4", "0.5", "0.6"]:

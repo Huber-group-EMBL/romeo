@@ -1,3 +1,5 @@
+library(testthat)
+
 # The last transformation is the added one, its output coordinate system exists
 # and has the axes of its input, and the file is still valid.
 expect_added <- function(path, type, input, output, valid = "image") {

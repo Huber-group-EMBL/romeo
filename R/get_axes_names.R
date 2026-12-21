@@ -1,18 +1,21 @@
 #' @keywords internal
-.get_dim_names <- function(metadata, ome_version) {
-  dim_names <- switch(
+.get_axes_names <- function(metadata, ome_version) {
+  axes_names <- switch(
     ome_version,
     "0.3" = metadata$multiscales[[1]]$axes,
-    "0.4" = metadata$multiscales[[1]]$axes |>
-      vapply(function(axis) axis$name, character(1)),
+    "0.4" = .axes_names(metadata$multiscales[[1]]$axes),
     "0.5" = ,
-    "0.5-dev-spatialdata" = metadata$ome$multiscales[[1]]$axes |>
-      vapply(function(axis) axis$name, character(1)),
-    "0.6" = .get_intrinsic_axes(metadata$ome$multiscales[[1]]) |>
-      vapply(function(axis) axis$name, character(1)),
+    "0.5-dev-spatialdata" = .axes_names(metadata$ome$multiscales[[1]]$axes),
+    "0.6" = .axes_names(.get_intrinsic_axes(metadata$ome$multiscales[[1]])),
     stop("Unsupported OME version: ", ome_version)
   )
-  dim_names
+  axes_names
+}
+
+# The names of a list of axes, e.g. c("y", "x")
+#' @keywords internal
+.axes_names <- function(axes) {
+  vapply(axes, function(axis) axis$name, character(1))
 }
 
 # In 0.6, axes are no longer listed in multiscales but in its coordinate

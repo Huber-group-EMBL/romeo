@@ -352,8 +352,8 @@ ome_ct_remove <- function(x, output, input = NULL) {
   }
 
   # dimensionality: both coordinate systems have the same number of axes
-  n_input <- length(.get_axis_names(input))
-  n_output <- length(.get_axis_names(output))
+  n_input <- length(.get_ct_axes_names(input))
+  n_output <- length(.get_ct_axes_names(output))
   if (n_input != n_output) {
     .stop_transformation(
       where,
@@ -416,7 +416,7 @@ ome_ct_remove <- function(x, output, input = NULL) {
 }
 
 # names of the axes of a coordinate system, in order
-.get_axis_names <- function(coordinate_system) {
+.get_ct_axes_names <- function(coordinate_system) {
   if (!length(coordinate_system$axes)) {
     stop(
       "coordinate system '",
@@ -425,7 +425,7 @@ ome_ct_remove <- function(x, output, input = NULL) {
       call. = FALSE
     )
   }
-  vapply(coordinate_system$axes, function(axis) axis$name, character(1))
+  .axes_names(coordinate_system$axes)
 }
 
 # Which axes of a coordinate system are space axes. Parameters can be given for
@@ -447,7 +447,7 @@ ome_ct_remove <- function(x, output, input = NULL) {
   neutral,
   positive = FALSE
 ) {
-  axes <- .get_axis_names(input)
+  axes <- .get_ct_axes_names(input)
   is_space <- .is_space_axis(input)
   if (!is.numeric(x) || !is.null(dim(x))) {
     .stop_transformation(where, "'", name, "' must be a numeric vector")
@@ -501,8 +501,8 @@ ome_ct_remove <- function(x, output, input = NULL) {
 
 #' @keywords internal
 .make_affine_matrix <- function(x, input, output, where) {
-  axes <- .get_axis_names(input)
-  n_rows <- length(.get_axis_names(output))
+  axes <- .get_ct_axes_names(input)
+  n_rows <- length(.get_ct_axes_names(output))
   n_cols <- length(axes) + 1L
   is_space <- .is_space_axis(input)
   n_space <- sum(is_space)

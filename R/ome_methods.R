@@ -91,7 +91,7 @@ setMethod("metadata", "ome_zarr", function(x, ...) {
 #' @describeIn omezarr-methods get metadata of `ome_zarr` object
 #' @export
 setMethod("dimnames", "ome_zarr", function(x) {
-  metadata(x)$dim_names
+  metadata(x)$axes_names
 })
 
 

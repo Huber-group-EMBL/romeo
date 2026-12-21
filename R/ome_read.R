@@ -36,8 +36,8 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
   ome_version <- .get_version(group_attributes)
   multiscales <- .get_multiscales(group_attributes, ome_version)
   datasets <- multiscales$datasets
-  dim_names <- .get_dim_names(group_attributes, ome_version)
-  scales <- .get_datasets_scales(group_attributes, ome_version, dim_names)
+  axes_names <- .get_axes_names(group_attributes, ome_version)
+  scales <- .get_datasets_scales(group_attributes, ome_version, axes_names)
 
   x <- lapply(datasets, function(scale) {
     img <- .read_zarr(
@@ -55,7 +55,7 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
     metadata = list(
       version = ome_version,
       type = type,
-      dim_names = dim_names,
+      axes_names = axes_names,
       attributes = group_attributes
     )
   )

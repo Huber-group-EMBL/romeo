@@ -9,6 +9,7 @@
 #' @param validate Logical.If `TRUE` (the default), validate the OME-Zarr file.
 #'
 #' @importFrom stats setNames
+#' @importFrom methods new
 #' @importFrom Rarr read_zarr_array read_zarr_attributes
 #' @importFrom ZarrArray ZarrArray
 #'
@@ -33,18 +34,12 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
 
   group_attributes <- Rarr::read_zarr_attributes(path, s3_client = s3_client)
   ome_version <- .get_version(group_attributes)
-  scales <- .get_scales(group_attributes, ome_version)
-  dim_names <- .get_dim_names(group_attributes, ome_version)
+  multiscales <- .get_multiscales(group_attributes, ome_version)
+  datasets <- multiscales$datasets
+  axes_names <- .get_axes_names(group_attributes, ome_version)
+  scales <- .get_datasets_scales(group_attributes, ome_version, axes_names)
 
-  .read_zarr <- function(path, s3_client = NULL, lazy = TRUE) {
-    if (lazy) {
-      ZarrArray::ZarrArray(path, s3_client = s3_client)
-    } else {
-      Rarr::read_zarr_array(path, s3_client = s3_client)
-    }
-  }
-
-  x <- lapply(scales$datasets, function(scale) {
+  x <- lapply(datasets, function(scale) {
     img <- .read_zarr(
       file.path(path, scale$path),
       lazy = lazy,
@@ -53,24 +48,27 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
     img
   })
 
-  x <- mapply(
-    function(img, scale) {
-      attr(img, "scale") <- scale
-      img
-    },
-    x,
-    lapply(scales$datasets, .get_dataset_scale, n = length(dim_names)),
-    SIMPLIFY = FALSE
+  new(
+    "ome_zarr",
+    levels = S4Vectors:::new_SimpleList_from_list("ImageList", x),
+    scales = scales,
+    metadata = list(
+      version = ome_version,
+      type = type,
+      axes_names = axes_names,
+      attributes = group_attributes
+    )
   )
-  class(x) <- "ome_zarr"
-  attr(x, "type") <- type
-  attr(x, "version") <- ome_version
-  if (!is.null(dim_names)) {
-    attr(x, "dim_names") <- dim_names
-  }
-  attr(x, "metadata") <- group_attributes
+}
 
-  x
+#' @keywords internal
+#' @noRd
+.read_zarr <- function(path, s3_client = NULL, lazy = TRUE) {
+  if (lazy) {
+    ZarrArray::ZarrArray(path, s3_client = s3_client)
+  } else {
+    Rarr::read_zarr_array(path, s3_client = s3_client)
+  }
 }
 
 #' @keywords internal
@@ -92,5 +90,5 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
     )
   }
 
-  .get_scales(metadata, ome_version)
+  .get_multiscales(metadata, ome_version)
 }

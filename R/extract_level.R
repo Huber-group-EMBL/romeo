@@ -28,12 +28,15 @@ extract_levels <- function(x, levels) {
   if (any(levels < 1) || any(levels > length(x))) {
     stop("Level must be between 1 and ", length(x))
   }
-  x <- lapply(levels, function(level) x[[level]])
 
-  if (length(x) == 1) {
-    return(x[[1]])
+  if (length(levels) == 1) {
+    return(x[[levels]])
   }
 
-  class(x) <- "ome_zarr"
-  x
+  new(
+    "ome_zarr",
+    levels = x@levels[levels],
+    scales = x@scales[levels],
+    metadata = metadata(x)
+  )
 }

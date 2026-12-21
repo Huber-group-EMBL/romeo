@@ -19,7 +19,7 @@ expect_added <- function(x, type, input, output) {
 
 # the last transformation, as in the metadata
 last_transformation <- function(x) {
-  transformations <- .parse_multiscale_metadata(attr(x, "metadata"))
+  transformations <- .parse_multiscale_metadata(metadata(x)$attributes)
   transformations <- transformations$coordinateTransformations
   transformations[[length(transformations)]]
 }
@@ -35,7 +35,7 @@ test_that("a scale is added", {
     list(type = "scale", scale = c(2, 4)),
     output = "scaled"
   )
-  expect_s3_class(y, "ome_zarr")
+  expect_s4_class(y, "ome_zarr")
   expect_added(y, "scale", "physical", "scaled")
   expect_equal(unlist(last_transformation(y)$scale), c(2, 4))
 
@@ -210,7 +210,7 @@ test_that("a transformation is added to a spatialdata element", {
   expect_identical(nrow(ome_ct_info(x)), 5L)
 
   # the coordinate systems are only in the transformations, with their axes
-  multiscale <- .get_scales(attr(y, "metadata"), "0.5-dev-spatialdata")
+  multiscale <- .get_multiscales(metadata(y)$attributes, "0.5-dev-spatialdata")
   expect_null(multiscale$coordinateSystems)
   added <- multiscale$coordinateTransformations[[6]]
   expect_named(added$input, c("name", "axes"))
@@ -236,7 +236,10 @@ test_that("a transformation is added to a spatialdata element", {
     output = "scaled"
   )
   expect_added(scaled, "scale", "cyx", "scaled")
-  multiscale <- .get_scales(attr(scaled, "metadata"), "0.5-dev-spatialdata")
+  multiscale <- .get_multiscales(
+    metadata(scaled)$attributes,
+    "0.5-dev-spatialdata"
+  )
   expect_equal(
     unlist(multiscale$coordinateTransformations[[2]]$scale),
     c(1, 2, 3)
@@ -247,7 +250,10 @@ test_that("a transformation is added to a spatialdata element", {
     list(type = "scale", scale = c(1, 2, 3)),
     output = "scaled"
   )
-  multiscale <- .get_scales(attr(scaled, "metadata"), "0.5-dev-spatialdata")
+  multiscale <- .get_multiscales(
+    metadata(scaled)$attributes,
+    "0.5-dev-spatialdata"
+  )
   expect_equal(
     unlist(multiscale$coordinateTransformations[[2]]$scale),
     c(1, 2, 3)
@@ -279,8 +285,17 @@ test_that("the input is an ome_zarr object with metadata", {
     "'x' must be an ome_zarr object"
   )
 
-  # extracting several levels drops the metadata
-  x <- extract_levels(ome_read(td), c(1, 3))
+  # extracting several levels keeps the metadata
+  x <- ome_read(td)
+  y <- ome_ct_add(extract_levels(x, c(1, 3)), scale, output = "scaled")
+  expect_s4_class(y, "ome_zarr")
+  expect_length(y, 2)
+  expect_identical(
+    metadata(y)$attributes,
+    metadata(ome_ct_add(x, scale, output = "scaled"))$attributes
+  )
+
+  x@metadata$attributes <- NULL
   expect_error(
     ome_ct_add(x, scale, output = "scaled"),
     "ome_zarr object has no metadata"
@@ -391,15 +406,18 @@ test_that("main metadata is preserved after addition", {
 
   # the rest of the metadata and the object are kept
   expect_equal(
-    attr(y, "metadata")[names(attr(y, "metadata")) != "ome"],
-    attr(x, "metadata")[names(attr(x, "metadata")) != "ome"]
+    metadata(y)$attributes[names(metadata(y)$attributes) != "ome"],
+    metadata(x)$attributes[names(metadata(x)$attributes) != "ome"]
   )
-  expect_equal(attr(y, "metadata")$ome$version, attr(x, "metadata")$ome$version)
+  expect_equal(
+    metadata(y)$attributes$ome$version,
+    metadata(x)$attributes$ome$version
+  )
   expect_identical(class(y), class(x))
   expect_length(y, 5)
   expect_identical(dimnames(y), c("y", "x"))
-  expect_identical(attr(y, "version"), attr(x, "version"))
-  expect_identical(attr(y, "type"), attr(x, "type"))
+  expect_identical(version(y), version(x))
+  expect_identical(metadata(y)$type, metadata(x)$type)
 })
 
 test_that("the intrinsic coordinate system is the default input", {

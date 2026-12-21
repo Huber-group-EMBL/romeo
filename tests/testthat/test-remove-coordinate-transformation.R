@@ -27,12 +27,15 @@ test_that("a transformation of a spatialdata element is removed", {
   expect_identical(nrow(ome_ct_info(x)), 5L)
 
   # the coordinate systems are not listed in the metadata
-  multiscale <- .get_scales(attr(y, "metadata"), "0.5-dev-spatialdata")
+  multiscale <- .get_multiscales(metadata(y)$attributes, "0.5-dev-spatialdata")
   expect_null(multiscale$coordinateSystems)
 
   # adding and removing a transformation restores the metadata
   z <- ome_ct_add(x, list(type = "scale", scale = c(2, 2)), output = "new")
-  expect_equal(attr(ome_ct_remove(z, "new"), "metadata"), attr(x, "metadata"))
+  expect_equal(
+    metadata(ome_ct_remove(z, "new"))$attributes,
+    metadata(x)$attributes
+  )
 
   # from the input, by default from any coordinate system
   expect_equal(ome_ct_remove(x, "scale", input = "yx"), y)
@@ -65,7 +68,10 @@ test_that("a transformation of a spatialdata element is removed", {
   # the field of the transformations is dropped when it is empty
   image <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
   image <- ome_ct_remove(image, "global")
-  multiscale <- .get_scales(attr(image, "metadata"), "0.5-dev-spatialdata")
+  multiscale <- .get_multiscales(
+    metadata(image)$attributes,
+    "0.5-dev-spatialdata"
+  )
   expect_false("coordinateTransformations" %in% names(multiscale))
   expect_identical(nrow(ome_ct_info(image)), 0L)
 })
@@ -76,8 +82,17 @@ test_that("the input is an ome_zarr object with metadata", {
   # the path is not accepted, the object is not read from the file
   expect_error(ome_ct_remove(td, "scale"), "'x' must be an ome_zarr object")
 
-  # extracting several levels drops the metadata
-  x <- extract_levels(ome_read(td), c(1, 3))
+  # extracting several levels keeps the metadata
+  x <- ome_read(td)
+  y <- ome_ct_remove(extract_levels(x, c(1, 3)), "scale")
+  expect_s4_class(y, "ome_zarr")
+  expect_length(y, 2)
+  expect_identical(
+    metadata(y)$attributes,
+    metadata(ome_ct_remove(x, "scale"))$attributes
+  )
+
+  x@metadata$attributes <- NULL
   expect_error(ome_ct_remove(x, "scale"), "ome_zarr object has no metadata")
 })
 
@@ -99,8 +114,8 @@ test_that("adding and removing a transformation restores the metadata", {
   for (spec in specs) {
     y <- ome_ct_remove(ome_ct_add(x, spec, output = "new"), "new")
 
-    expect_s3_class(y, "ome_zarr")
-    expect_equal(attr(y, "metadata"), attr(x, "metadata"))
+    expect_s4_class(y, "ome_zarr")
+    expect_equal(metadata(y)$attributes, metadata(x)$attributes)
     expect_length(y, 5)
   }
 })
@@ -213,7 +228,7 @@ test_that("a transformation is removed from the given input", {
   x <- ome_read(local_example("0.6"))
 
   # a second transformation to `scale`, from `translation`
-  metadata <- attr(x, "metadata")
+  metadata <- metadata(x)$attributes
   multiscale <- metadata$ome$multiscales[[1]]
   second <- multiscale$coordinateTransformations[[1]]
   second$input <- list(name = "translation")
@@ -222,7 +237,7 @@ test_that("a transformation is removed from the given input", {
     list(second)
   )
   metadata$ome$multiscales[[1]] <- multiscale
-  attr(x, "metadata") <- metadata
+  x@metadata$attributes <- metadata
   expect_identical(ome_ct_info(x)$output[c(1, 6)], c("scale", "scale"))
 
   # only the one from the input is removed, the coordinate system is kept

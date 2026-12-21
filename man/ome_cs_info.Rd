@@ -7,8 +7,7 @@
 ome_cs_info(x)
 }
 \arguments{
-\item{x}{An \code{ome_zarr} object, as returned by \code{\link[=ome_read]{ome_read()}}. Its coordinate
-systems are parsed from its metadata, the file is not read.}
+\item{x}{An object of \code{ome_zarr} (OME-Zarr) class.}
 }
 \value{
 A \code{data.frame} with one row per coordinate system: its \code{name},
@@ -18,9 +17,7 @@ system, i.e. the one the datasets (resolution levels) are transformed to.
 \description{
 Coordinate systems are named sets of axes. They are only part of the
 metadata from OME-NGFF 0.6 onwards, and of spatialdata label and image
-elements. The latter do not list their coordinate systems, these are the
-inputs and outputs of their coordinate transformations. Their intrinsic
-coordinate system is named after its axes (e.g. \code{yx}).
+elements.
 }
 \examples{
 omezarrzip <- system.file("extdata",

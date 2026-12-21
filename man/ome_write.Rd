@@ -70,8 +70,7 @@ exists at \code{path}, the label is written to \verb{labels/<label_name>}.}
 \item{label_metadata}{label metadata added to attributes.}
 }
 \value{
-An object of \code{ome_zarr} (OME-Zarr) class representing an
-image or label pyramid.
+An object of \code{ome_zarr} (OME-Zarr) class.
 }
 \description{
 Writes an ome image to the zarr path according to ome-zarr specification

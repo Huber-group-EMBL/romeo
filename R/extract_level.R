@@ -1,6 +1,6 @@
 #' Extract specific levels from a multiscale `ome-zarr` object
 #'
-#' @param x An `ome-zarr` object.
+#' @param x An object of `ome_zarr` (OME-Zarr) class.
 #' @param levels Integer vector specifying the levels to extract.
 #'
 #' @returns

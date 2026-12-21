@@ -7,13 +7,12 @@
 \method{[}{ome_zarr}(x, ...)
 }
 \arguments{
-\item{x}{An \code{ome-zarr} object.}
+\item{x}{An object of \code{ome_zarr} (OME-Zarr) class.}
 
 \item{...}{Indices to subset the \code{ome-zarr} object.}
 }
 \value{
-A subset of an object of \code{ome_zarr} (OME-Zarr) class representing
-an image or label pyramid.
+An object of \code{ome_zarr} (OME-Zarr) class.
 }
 \description{
 Subset operation is applied on all levels of the multiscale \code{ome-zarr}

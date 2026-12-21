@@ -7,15 +7,35 @@
 ome_ct_add(x, transformation, output, input = NULL)
 }
 \arguments{
-\item{x}{An \code{ome_zarr} object, as returned by \code{\link[=ome_read]{ome_read()}}.}
+\item{x}{An object of \code{ome_zarr} (OME-Zarr) class.}
 
 \item{transformation}{The transformation, a named list with its \code{type} and
-parameters. Scale, translation and affine transformations keep the axes of
-the \code{input}. Their parameters follow the order of these axes (see
-\code{\link[=ome_cs_info]{ome_cs_info()}}). They can also be given for the space axes only: the other
-axes (e.g. channels) are then not transformed, they get a scale of 1, a
-translation of 0 and the identity in an affine matrix. The supported types
-are:
+its parameters (see Details).}
+
+\item{output}{Name of the new coordinate system, it should not exist yet.}
+
+\item{input}{Name of the coordinate system to transform. By default, the
+intrinsic coordinate system, i.e. the one the datasets (resolution levels)
+are transformed to (see \code{\link[=ome_cs_info]{ome_cs_info()}}).}
+}
+\value{
+An object of \code{ome_zarr} (OME-Zarr) class.
+}
+\description{
+Adds a transformation from an existing coordinate system (the \code{input}) to a
+new coordinate system (the \code{output}). Coordinate transformations are only
+part of the metadata from OME-NGFF 0.6 onwards, and of spatialdata label and
+image elements.
+}
+\details{
+The \code{transformation} is a named list with its \code{type} and its parameters.
+Scale, translation and affine transformations keep the axes of the \code{input}.
+Their parameters follow the order of these axes (see \code{\link[=ome_cs_info]{ome_cs_info()}}). They
+can also be given for the space axes only: the other axes (e.g. channels) are
+then not transformed, they get a scale of 1, a translation of 0 and the
+identity in an affine matrix.
+
+The supported types are:
 \itemize{
 \item \code{list(type = "scale", scale = c(0.5, 0.5))}: scale factors, greater than 0.
 \item \code{list(type = "translation", translation = c(10, 20))}: offsets.
@@ -25,27 +45,7 @@ translation (for the space axes only: one row per space axis and one column
 per space axis plus one).
 \item \verb{list(type = "sequence", transformations = list(<transformation>, ...))}:
 transformations applied in order, that are not sequences.
-}}
-
-\item{output}{Name of the new coordinate system, it should not exist yet.}
-
-\item{input}{Name of the coordinate system to transform. By default, the
-intrinsic coordinate system, i.e. the one the datasets (resolution levels)
-are transformed to (see \code{\link[=ome_cs_info]{ome_cs_info()}}).}
 }
-\value{
-\code{x}, with the transformation and the coordinate system added to its
-metadata.
-}
-\description{
-Adds a transformation from an existing coordinate system (the \code{input}) to a
-new coordinate system (the \code{output}), which is created with the axes of the
-\code{input}. Coordinate transformations are only part of the metadata from
-OME-NGFF 0.6 onwards, and of spatialdata label and image elements.
-}
-\details{
-The transformation is added to the metadata of the object, which is returned.
-The file is not modified.
 }
 \examples{
 omezarrzip <- system.file("extdata",

@@ -7,8 +7,7 @@
 ome_ct_info(x)
 }
 \arguments{
-\item{x}{An \code{ome_zarr} object, as returned by \code{\link[=ome_read]{ome_read()}}. Its coordinate
-transformations are parsed from its metadata, the file is not read.}
+\item{x}{An object of \code{ome_zarr} (OME-Zarr) class.}
 }
 \value{
 A \code{data.frame} with one row per coordinate transformation: its
@@ -18,8 +17,7 @@ and \code{output} coordinate systems.
 \description{
 Coordinate transformations map a coordinate system to another one. They are
 only part of the metadata from OME-NGFF 0.6 onwards, and of spatialdata
-label and image elements. The transformations of the datasets
-(resolution levels) are not listed.
+label and image elements.
 }
 \examples{
 omezarrzip <- system.file("extdata",

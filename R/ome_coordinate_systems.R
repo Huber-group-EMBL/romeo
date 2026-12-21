@@ -2,12 +2,9 @@
 #'
 #' Coordinate systems are named sets of axes. They are only part of the
 #' metadata from OME-NGFF 0.6 onwards, and of spatialdata label and image
-#' elements. The latter do not list their coordinate systems, these are the
-#' inputs and outputs of their coordinate transformations. Their intrinsic
-#' coordinate system is named after its axes (e.g. `yx`).
+#' elements.
 #'
-#' @param x An `ome_zarr` object, as returned by [ome_read()]. Its coordinate
-#' systems are parsed from its metadata, the file is not read.
+#' @param x An object of `ome_zarr` (OME-Zarr) class.
 #'
 #' @returns A `data.frame` with one row per coordinate system: its `name`,
 #' its `axes` (comma-separated) and whether it is the `intrinsic` coordinate

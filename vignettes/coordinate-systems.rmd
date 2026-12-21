@@ -1,5 +1,5 @@
 ---
-title: "Coordinate systems and transformations in `romeo`"
+title: "Coordinate systems and transformations"
 date: "`r BiocStyle::doc_date()`"
 author:
   - name: Hugo Gruson

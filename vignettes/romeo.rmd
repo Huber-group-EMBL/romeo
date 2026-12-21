@@ -167,8 +167,8 @@ plot(x[1:2, 1:50, 1:50])
 
 # Reading from SpatialData objects
 
-[SpatialData](https://spatialdata.scverse.org) is a Zarr-based framework and
-data format for spatial omics. A SpatialData object stores images and labels as 
+[SpatialData](https://spatialdata.scverse.org) is a Zarr-based data format and
+framework for spatial omics. A SpatialData object stores images and labels as 
 well as points, shapes and tables.
 
 Images and labels follow an OME-NGFF-like specification, so they are read 

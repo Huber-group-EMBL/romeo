@@ -5,12 +5,7 @@ template:
 reference:
   - title: "Validate, read & write OME-Zarr data"
     contents:
-<<<<<<< HEAD
       - starts_with("ome_")
-=======
-      - starts_with("ome_")
-      - -starts_with("ome_cs_")
-      - -starts_with("ome_ct_")
   - title: "Coordinate systems and transformations"
     contents:
       - starts_with("ome_cs_")
@@ -19,4 +14,3 @@ reference:
     contents:
       - ends_with(".ome_zarr")
       - extract_levels
->>>>>>> main

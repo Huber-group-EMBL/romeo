@@ -141,7 +141,10 @@ test_that("the input is an ome_zarr object with metadata", {
   # the path is not accepted, the object is not read from the file
   expect_error(ome_cs_info(td), "'x' must be an ome_zarr object")
 
-  # extracting several levels drops the metadata
-  x <- extract_levels(ome_read(td), c(1, 3))
+  # extracting several levels keeps the metadata
+  x <- ome_read(td)
+  expect_identical(ome_cs_info(extract_levels(x, c(1, 3))), ome_cs_info(x))
+
+  x@metadata$attributes <- NULL
   expect_error(ome_cs_info(x), "ome_zarr object has no metadata")
 })

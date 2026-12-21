@@ -54,13 +54,13 @@ ome_ct_info <- function(x) {
   }
 }
 
-# The metadata of an `ome_zarr` object, as read by `ome_read()`.
+# The attributes of the group of an `ome_zarr` object, as read by `ome_read()`.
 #' @keywords internal
 .get_object_metadata <- function(x) {
   if (!inherits(x, "ome_zarr")) {
     stop("'x' must be an ome_zarr object, as returned by ome_read()")
   }
-  metadata <- attr(x, "metadata")
+  metadata <- metadata(x)$attributes
   if (is.null(metadata)) {
     stop("The ome_zarr object has no metadata, read it with ome_read()")
   }
@@ -75,7 +75,7 @@ ome_ct_info <- function(x) {
   ome_version <- .get_version(metadata) %||% "unknown"
 
   if (identical(ome_version, "0.5-dev-spatialdata")) {
-    multiscale <- .get_scales(metadata, ome_version)
+    multiscale <- .get_multiscales(metadata, ome_version)
     systems <- .get_cs_spatialdata(multiscale)
     intrinsic <- systems[[1]]$name
   } else {
@@ -185,7 +185,7 @@ ome_ct_add <- function(
     list(ct)
   )
 
-  attr(x, "metadata") <- .update_multiscale_metadata(metadata, multiscale)
+  x@metadata$attributes <- .update_multiscale_metadata(metadata, multiscale)
 
   x
 }
@@ -304,7 +304,7 @@ ome_ct_remove <- function(x, output, input = NULL) {
     )
   }
 
-  attr(x, "metadata") <- .update_multiscale_metadata(metadata, multiscale)
+  x@metadata$attributes <- .update_multiscale_metadata(metadata, multiscale)
 
   x
 }

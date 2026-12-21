@@ -13,14 +13,12 @@
 }
 
 #' @keywords internal
-.get_datasets_scales <- function(metadata, ome_version) {
+.get_datasets_scales <- function(metadata, ome_version, dim_names) {
   multiscales <- .get_multiscales(metadata, ome_version)
-  axes <- vapply(multiscales$axes, \(.) .$name, character(1))
-  scales <- lapply(multiscales$datasets, \(.) {
+  lapply(multiscales$datasets, function(dataset) {
     setNames(
-      unlist(.$coordinateTransformations[[1]]$scale),
-      axes
+      .get_dataset_scale(dataset, n = length(dim_names)),
+      dim_names
     )
   })
-  scales
 }

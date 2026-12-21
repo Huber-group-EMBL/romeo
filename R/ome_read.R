@@ -36,8 +36,8 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
   ome_version <- .get_version(group_attributes)
   multiscales <- .get_multiscales(group_attributes, ome_version)
   datasets <- multiscales$datasets
-  scales <- .get_datasets_scales(group_attributes, ome_version)
   dim_names <- .get_dim_names(group_attributes, ome_version)
+  scales <- .get_datasets_scales(group_attributes, ome_version, dim_names)
 
   x <- lapply(datasets, function(scale) {
     img <- .read_zarr(
@@ -48,12 +48,16 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
     img
   })
 
-<<<<<<< HEAD
   new(
     "ome_zarr",
     levels = S4Vectors:::new_SimpleList_from_list("ImageList", x),
     scales = scales,
-    metadata = list(version = ome_version, type = type, dim_names = dim_names)
+    metadata = list(
+      version = ome_version,
+      type = type,
+      dim_names = dim_names,
+      attributes = group_attributes
+    )
   )
 }
 
@@ -65,26 +69,6 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
   } else {
     Rarr::read_zarr_array(path, s3_client = s3_client)
   }
-=======
-  x <- mapply(
-    function(img, scale) {
-      attr(img, "scale") <- scale
-      img
-    },
-    x,
-    lapply(scales$datasets, .get_dataset_scale, n = length(dim_names)),
-    SIMPLIFY = FALSE
-  )
-  class(x) <- "ome_zarr"
-  attr(x, "type") <- type
-  attr(x, "version") <- ome_version
-  if (!is.null(dim_names)) {
-    attr(x, "dim_names") <- dim_names
-  }
-  attr(x, "metadata") <- group_attributes
-
-  x
->>>>>>> main
 }
 
 #' @keywords internal
@@ -106,5 +90,5 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
     )
   }
 
-  .get_scales(metadata, ome_version)
+  .get_multiscales(metadata, ome_version)
 }

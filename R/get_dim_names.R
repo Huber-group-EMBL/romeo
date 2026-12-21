@@ -14,8 +14,6 @@
   )
   dim_names
 }
-<<<<<<< HEAD
-=======
 
 # In 0.6, axes are no longer listed in multiscales but in its coordinate
 # systems. The "intrinsic" one is the output of the transformations of all
@@ -34,9 +32,3 @@
   )
   coordinate_systems[[1]]$axes
 }
-
-#' @export
-dimnames.ome_zarr <- function(x) {
-  attr(x, "dim_names")
-}
->>>>>>> main

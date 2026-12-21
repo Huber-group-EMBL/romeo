@@ -4,31 +4,27 @@
 \alias{ome_ct_remove}
 \title{Remove a coordinate transformation from an OME-Zarr object}
 \usage{
-ome_ct_remove(x, output)
+ome_ct_remove(x, output, input = NULL)
 }
 \arguments{
-\item{x}{An \code{ome_zarr} object, as returned by \code{\link[=ome_read]{ome_read()}}.}
+\item{x}{An object of \code{ome_zarr} (OME-Zarr) class.}
 
 \item{output}{Name of the coordinate system the transformation maps to, as
 listed by \code{\link[=ome_ct_info]{ome_ct_info()}}.}
+
+\item{input}{Name of the coordinate system the transformation maps from, as
+listed by \code{\link[=ome_ct_info]{ome_ct_info()}}. By default, the transformations to \code{output} from
+any coordinate system are removed.}
 }
 \value{
-\code{x}, with the transformation and the coordinate system removed from
-its metadata.
+An object of \code{ome_zarr} (OME-Zarr) class.
 }
 \description{
-Removes the transformation to a coordinate system, together with this
-coordinate system. Coordinate transformations are only part of the metadata
-from OME-NGFF 0.6 onwards.
-}
-\details{
-The transformation is removed from the metadata of the object, which is
-returned. The file is not modified.
-
-The intrinsic coordinate system cannot be removed, nor can a coordinate
-system that is the input of another transformation (remove these first).
-Transformations to the coordinate system of another group, e.g. the link to
-a label, cannot be removed either.
+Removes the transformation to a coordinate system (the \code{output}), from any
+coordinate system or only from the \code{input}. The coordinate system is removed
+with its last transformation. Coordinate transformations are only part of the
+metadata from OME-NGFF 0.6 onwards, and of spatialdata label and image
+elements.
 }
 \examples{
 omezarrzip <- system.file("extdata",

@@ -36,7 +36,7 @@ OME-Zarr is a cloud-friendly data format for storing large bioimaging datasets, 
 
 In essence, an OME-Zarr file is a collection of data arrays with XYZCT dimensions (X, Y, and Z for space, C for channels and T for time) representing an image pyramid, combined with metadata (which lives in the attributes property of Zarr arrays) that describes the properties of these arrays, such as scales, annotations and coordinate spaces (Figure 1).    
 
-There exists multiple OME-Zarr formats each having its own [OME-NGFF specifications](https://ngff.openmicroscopy.org/specifications/index.html#) (Versions 0.4, 0.5, 0.6, etc.) and [Zarr formats](https://zarr-specs.readthedocs.io/en/latest/specs.html) (Versions 2 or 3). Currently, `r BiocStyle::Biocpkg("romeo")` provides utilities for manipulating OME-Zarr datasets using NGFF versions 0.4, 0.5 and 0.6, as well as limited support for the transitional version 0.5-dev-spatialdata. The current released version of the OME-Zarr specification is 0.6. See [https://ngff.openmicroscopy.org/specifications](https://ngff.openmicroscopy.org/specifications) for more information.
+There exists multiple OME-Zarr formats each having its own [OME-NGFF specifications](https://ngff.openmicroscopy.org/specifications/index.html#) (Versions 0.4, 0.5, 0.6, etc.) and [Zarr formats](https://zarr-specs.readthedocs.io/en/latest/specs.html) (Versions 2 or 3). Currently, `r BiocStyle::Biocpkg("romeo")` provides utilities for manipulating OME-Zarr datasets using NGFF versions 0.4, 0.5 and 0.6, as well as limited support for the images and labels of SpatialData objects. The current released version of the OME-Zarr specification is 0.6. See [https://ngff.openmicroscopy.org/specifications](https://ngff.openmicroscopy.org/specifications) for more information.
 
 :::: {style="display: grid; grid-template-columns: 200px min-content 1fr; grid-column-gap: 10px;"}
 
@@ -163,6 +163,24 @@ indices correspond to each available XYZCT dimensions.
 ```{r read_remote_slice}
 attr(x, "dim_names")
 plot(x[1:2, 1:50, 1:50])
+```
+
+# Reading from SpatialData objects
+
+[SpatialData](https://spatialdata.scverse.org) is a Zarr-based data format and
+framework for spatial omics. A SpatialData object stores images and labels as 
+well as points, shapes and tables.
+
+Images and labels follow an OME-NGFF-like specification, so they are read 
+with `ome_read()` as any other OME-Zarr file. Their coordinate systems and 
+transformations are described in `vignette("coordinate-systems", package = "romeo")`.
+
+Here, we use an example dataset from the `biocpkg("spatialdataR)` package.
+
+```{r read_spatialdata, eval = requireNamespace("spatialdataR", quietly = TRUE)}
+blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
+x <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
+plot(x)
 ```
 
 # Writing OME-Zarr files

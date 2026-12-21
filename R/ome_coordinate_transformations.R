@@ -1,10 +1,10 @@
 #' List the coordinate transformations of an OME-Zarr object
 #'
 #' Coordinate transformations map a coordinate system to another one. They are
-#' only part of the metadata from OME-NGFF 0.6 onwards.
+#' only part of the metadata from OME-NGFF 0.6 onwards, and of spatialdata
+#' label and image elements.
 #'
-#' @param x An `ome_zarr` object, as returned by [ome_read()]. Its coordinate
-#' transformations are parsed from its metadata, the file is not read.
+#' @param x An object of `ome_zarr` (OME-Zarr) class.
 #'
 #' @returns A `data.frame` with one row per coordinate transformation: its
 #' `type` (e.g. `scale`, `translation`, `sequence`) and the names of its `input`
@@ -21,8 +21,7 @@
 #' x <- ome_read(td)
 #' ome_ct_info(x)
 ome_ct_info <- function(x) {
-  metadata <- .get_object_metadata(x)
-  multiscale <- .parse_multiscale_metadata(metadata)
+  multiscale <- .parse_coordinate_metadata(.get_object_metadata(x))$multiscale
 
   transformations <- multiscale$coordinateTransformations
   data.frame(
@@ -40,10 +39,14 @@ ome_ct_info <- function(x) {
   )
 }
 
-# The input or output of a transformation is a coordinate system (by name), or
-# a coordinate system of another group (by path and name).
+# The input or output of a transformation is a coordinate system (by name, as a
+# string or an object), or a coordinate system of another group (by path and
+# name).
 #' @keywords internal
 .get_ct_reference <- function(reference) {
+  if (is.character(reference)) {
+    return(reference)
+  }
   if (!is.null(reference$name) && !is.null(reference$path)) {
     paste(reference$path, reference$name, sep = ":")
   } else {
@@ -64,37 +67,60 @@ ome_ct_info <- function(x) {
   metadata
 }
 
+# The multiscale metadata, its coordinate systems and the intrinsic one. They
+# are listed in OME-NGFF 0.6, and are the inputs and outputs of the
+# transformations in spatialdata elements.
+#' @keywords internal
+.parse_coordinate_metadata <- function(metadata) {
+  ome_version <- .get_version(metadata) %||% "unknown"
+
+  if (identical(ome_version, "0.5-dev-spatialdata")) {
+    multiscale <- .get_scales(metadata, ome_version)
+    systems <- .get_cs_spatialdata(multiscale)
+    intrinsic <- systems[[1]]$name
+  } else {
+    multiscale <- .parse_multiscale_metadata(metadata)
+    systems <- multiscale$coordinateSystems
+    intrinsic <- .get_intrinsic_name(multiscale)
+  }
+
+  list(multiscale = multiscale, systems = systems, intrinsic = intrinsic)
+}
+
 #' Add a coordinate transformation to an OME-Zarr object
 #'
 #' Adds a transformation from an existing coordinate system (the `input`) to a
-#' new coordinate system (the `output`), which is created with the axes of the
-#' `input`. Coordinate transformations are only part of the metadata from
-#' OME-NGFF 0.6 onwards.
+#' new coordinate system (the `output`). Coordinate transformations are only
+#' part of the metadata from OME-NGFF 0.6 onwards, and of spatialdata label and
+#' image elements.
 #'
-#' The transformation is added to the metadata of the object, which is returned.
-#' The file is not modified.
-#'
-#' @param x An `ome_zarr` object, as returned by [ome_read()].
+#' @param x An object of `ome_zarr` (OME-Zarr) class.
 #' @param transformation The transformation, a named list with its `type` and
-#' parameters. Scale, translation and affine transformations keep the axes of
-#' the `input`. Their parameters follow the order of these axes (see
-#' [ome_cs_info()]), so axes that should not change (e.g. channels)
-#' need a value too (1 for a scale, 0 for a translation). The supported types
-#' are:
-#' * `list(type = "scale", scale = c(0.5, 0.5))`: scale factors, greater than 0.
-#' * `list(type = "translation", translation = c(10, 20))`: offsets.
-#' * `list(type = "affine", affine = rbind(c(0, -1, 100), c(1, 0, 0)))`: a
-#' matrix with one row per axis and one column per axis plus one, for the
-#' translation.
-#' * `list(type = "sequence", transformations = list(<transformation>, ...))`:
-#' transformations applied in order, that are not sequences.
+#' its parameters (see Details).
 #' @param output Name of the new coordinate system, it should not exist yet.
 #' @param input Name of the coordinate system to transform. By default, the
 #' intrinsic coordinate system, i.e. the one the datasets (resolution levels)
 #' are transformed to (see [ome_cs_info()]).
 #'
-#' @returns `x`, with the transformation and the coordinate system added to its
-#' metadata.
+#' @returns An object of `ome_zarr` (OME-Zarr) class.
+#'
+#' @details
+#' The `transformation` is a named list with its `type` and its parameters.
+#' Scale, translation and affine transformations keep the axes of the `input`.
+#' Their parameters follow the order of these axes (see [ome_cs_info()]). They
+#' can also be given for the space axes only: the other axes (e.g. channels) are
+#' then not transformed, they get a scale of 1, a translation of 0 and the
+#' identity in an affine matrix.
+#'
+#' The supported types are:
+#' * `list(type = "scale", scale = c(0.5, 0.5))`: scale factors, greater than 0.
+#' * `list(type = "translation", translation = c(10, 20))`: offsets.
+#' * `list(type = "affine", affine = rbind(c(0, -1, 100), c(1, 0, 0)))`: a
+#' matrix with one row per axis and one column per axis plus one, for the
+#' translation (for the space axes only: one row per space axis and one column
+#' per space axis plus one).
+#' * `list(type = "sequence", transformations = list(<transformation>, ...))`:
+#' transformations applied in order, that are not sequences.
 #'
 #' @export
 #'
@@ -120,14 +146,16 @@ ome_ct_add <- function(
   input = NULL
 ) {
   metadata <- .get_object_metadata(x)
-  multiscale <- .parse_multiscale_metadata(metadata)
+  parsed <- .parse_coordinate_metadata(metadata)
+  multiscale <- parsed$multiscale
+  is_spatialdata <- identical(.get_version(metadata), "0.5-dev-spatialdata")
 
   # input coordinate system
-  input <- input %||% .get_intrinsic_name(multiscale)
+  input <- input %||% parsed$intrinsic
   .check_coordinate_system_name(input, "input")
   input_cs <- Find(
     function(cs) identical(cs$name, input),
-    multiscale$coordinateSystems
+    parsed$systems
   )
   if (is.null(input_cs)) {
     stop("The input coordinate system '", input, "' does not exist")
@@ -135,7 +163,7 @@ ome_ct_add <- function(
 
   # output coordinate system, it has the axes of the input
   .check_coordinate_system_name(output, "output")
-  if (output %in% vapply(multiscale$coordinateSystems, `[[`, "", "name")) {
+  if (output %in% vapply(parsed$systems, `[[`, "", "name")) {
     stop("The output coordinate system '", output, "' already exists")
   }
   output_cs <- list(name = output, axes = input_cs$axes)
@@ -143,10 +171,15 @@ ome_ct_add <- function(
   # transformation
   ct <- .make_transformation(transformation, input_cs, output_cs)
 
-  multiscale$coordinateSystems <- c(
-    multiscale$coordinateSystems,
-    list(output_cs)
-  )
+  if (is_spatialdata) {
+    ct$input <- input_cs
+    ct$output <- output_cs
+  } else {
+    multiscale$coordinateSystems <- c(
+      multiscale$coordinateSystems,
+      list(output_cs)
+    )
+  }
   multiscale$coordinateTransformations <- c(
     multiscale$coordinateTransformations,
     list(ct)
@@ -159,24 +192,20 @@ ome_ct_add <- function(
 
 #' Remove a coordinate transformation from an OME-Zarr object
 #'
-#' Removes the transformation to a coordinate system, together with this
-#' coordinate system. Coordinate transformations are only part of the metadata
-#' from OME-NGFF 0.6 onwards.
+#' Removes the transformation to a coordinate system (the `output`), from any
+#' coordinate system or only from the `input`. The coordinate system is removed
+#' with its last transformation. Coordinate transformations are only part of the
+#' metadata from OME-NGFF 0.6 onwards, and of spatialdata label and image
+#' elements.
 #'
-#' The transformation is removed from the metadata of the object, which is
-#' returned. The file is not modified.
-#'
-#' The intrinsic coordinate system cannot be removed, nor can a coordinate
-#' system that is the input of another transformation (remove these first).
-#' Transformations to the coordinate system of another group, e.g. the link to
-#' a label, cannot be removed either.
-#'
-#' @param x An `ome_zarr` object, as returned by [ome_read()].
+#' @param x An object of `ome_zarr` (OME-Zarr) class.
 #' @param output Name of the coordinate system the transformation maps to, as
 #' listed by [ome_ct_info()].
+#' @param input Name of the coordinate system the transformation maps from, as
+#' listed by [ome_ct_info()]. By default, the transformations to `output` from
+#' any coordinate system are removed.
 #'
-#' @returns `x`, with the transformation and the coordinate system removed from
-#' its metadata.
+#' @returns An object of `ome_zarr` (OME-Zarr) class.
 #'
 #' @export
 #'
@@ -191,12 +220,17 @@ ome_ct_add <- function(
 #' x <- ome_ct_remove(x, output = "scale")
 #' ome_ct_info(x)
 #' ome_cs_info(x)
-ome_ct_remove <- function(x, output) {
+ome_ct_remove <- function(x, output, input = NULL) {
   metadata <- .get_object_metadata(x)
-  multiscale <- .parse_multiscale_metadata(metadata)
+  parsed <- .parse_coordinate_metadata(metadata)
+  multiscale <- parsed$multiscale
+  is_spatialdata <- identical(.get_version(metadata), "0.5-dev-spatialdata")
 
   .check_coordinate_system_name(output, "output")
-  if (identical(output, .get_intrinsic_name(multiscale))) {
+  if (!is.null(input)) {
+    .check_coordinate_system_name(input, "input")
+  }
+  if (identical(output, parsed$intrinsic)) {
     stop("The intrinsic coordinate system '", output, "' cannot be removed")
   }
 
@@ -211,13 +245,36 @@ ome_ct_remove <- function(x, output) {
     stop("There is no transformation to the coordinate system '", output, "'")
   }
 
-  # transformations from the coordinate system
+  # the transformations to remove: from the input, by default from any
+  # coordinate system
+  is_removed <- is_to_output
+  if (!is.null(input)) {
+    is_from_input <- vapply(
+      transformations,
+      function(ct) is.null(ct$input$path) && identical(ct$input$name, input),
+      logical(1)
+    )
+    is_removed <- is_to_output & is_from_input
+    if (!any(is_removed)) {
+      stop(
+        "There is no transformation from the coordinate system '",
+        input,
+        "' to '",
+        output,
+        "'"
+      )
+    }
+  }
+
+  # the coordinate system is removed with its last transformation, then it
+  # cannot be the input of other transformations
+  is_last <- !any(is_to_output & !is_removed)
   is_from_output <- vapply(
     transformations,
     function(ct) is.null(ct$input$path) && identical(ct$input$name, output),
     logical(1)
   )
-  if (any(is_from_output)) {
+  if (is_last && any(is_from_output)) {
     dependents <- vapply(
       transformations[is_from_output],
       function(ct) .get_ct_reference(ct$output),
@@ -233,15 +290,19 @@ ome_ct_remove <- function(x, output) {
   }
 
   # the field is not allowed to be empty
-  multiscale$coordinateTransformations <- if (all(is_to_output)) {
+  multiscale$coordinateTransformations <- if (all(is_removed)) {
     NULL
   } else {
-    transformations[!is_to_output]
+    transformations[!is_removed]
   }
-  multiscale$coordinateSystems <- Filter(
-    function(cs) !identical(cs$name, output),
-    multiscale$coordinateSystems
-  )
+
+  # the coordinate systems are listed in the metadata, except for spatialdata
+  if (!is_spatialdata && is_last) {
+    multiscale$coordinateSystems <- Filter(
+      function(cs) !identical(cs$name, output),
+      multiscale$coordinateSystems
+    )
+  }
 
   attr(x, "metadata") <- .update_multiscale_metadata(metadata, multiscale)
 
@@ -330,8 +391,21 @@ ome_ct_remove <- function(x, output) {
 
   parameters <- switch(
     type,
-    scale = .make_numeric_vector(value, input, where, "scale", positive = TRUE),
-    translation = .make_numeric_vector(value, input, where, "translation"),
+    scale = .make_numeric_vector(
+      value,
+      input,
+      where,
+      "scale",
+      neutral = 1,
+      positive = TRUE
+    ),
+    translation = .make_numeric_vector(
+      value,
+      input,
+      where,
+      "translation",
+      neutral = 0
+    ),
     affine = .make_affine_matrix(value, input, output, where),
     sequence = .make_sequence(value, input, output, where)
   )
@@ -354,15 +428,36 @@ ome_ct_remove <- function(x, output) {
   vapply(coordinate_system$axes, function(axis) axis$name, character(1))
 }
 
+# Which axes of a coordinate system are space axes. Parameters can be given for
+# these only: the other axes (e.g. channels) are not transformed.
+.is_space_axis <- function(coordinate_system) {
+  vapply(
+    coordinate_system$axes,
+    function(axis) identical(axis$type, "space"),
+    logical(1)
+  )
+}
+
 #' @keywords internal
-.make_numeric_vector <- function(x, input, where, name, positive = FALSE) {
+.make_numeric_vector <- function(
+  x,
+  input,
+  where,
+  name,
+  neutral,
+  positive = FALSE
+) {
   axes <- .get_axis_names(input)
+  is_space <- .is_space_axis(input)
   if (!is.numeric(x) || !is.null(dim(x))) {
     .stop_transformation(where, "'", name, "' must be a numeric vector")
   }
-  if (length(x) != length(axes)) {
-    .stop_transformation(
-      where,
+  # one value per axis, or per space axis (the others have the neutral value)
+  space_only <- any(is_space) &&
+    length(x) == sum(is_space) &&
+    length(x) != length(axes)
+  if (length(x) != length(axes) && !space_only) {
+    message <- paste0(
       "'",
       name,
       "' must have ",
@@ -371,9 +466,19 @@ ome_ct_remove <- function(x, output) {
       input$name,
       "' (",
       toString(axes),
-      "), got ",
-      length(x)
+      ")"
     )
+    if (any(is_space) && !all(is_space)) {
+      message <- paste0(
+        message,
+        ", or ",
+        sum(is_space),
+        " for the space axes (",
+        toString(axes[is_space]),
+        ")"
+      )
+    }
+    .stop_transformation(where, message, ", got ", length(x))
   }
   if (!all(is.finite(x))) {
     .stop_transformation(where, "'", name, "' must only contain finite values")
@@ -386,19 +491,31 @@ ome_ct_remove <- function(x, output) {
       "' must only contain values greater than 0"
     )
   }
+  if (space_only) {
+    values <- rep(neutral, length(axes))
+    values[is_space] <- x
+    x <- values
+  }
   as.list(as.numeric(x))
 }
 
 #' @keywords internal
 .make_affine_matrix <- function(x, input, output, where) {
+  axes <- .get_axis_names(input)
   n_rows <- length(.get_axis_names(output))
-  n_cols <- length(.get_axis_names(input)) + 1L
+  n_cols <- length(axes) + 1L
+  is_space <- .is_space_axis(input)
+  n_space <- sum(is_space)
   if (!is.matrix(x) || !is.numeric(x)) {
     .stop_transformation(where, "'affine' must be a numeric matrix")
   }
-  if (nrow(x) != n_rows || ncol(x) != n_cols) {
-    .stop_transformation(
-      where,
+  # one row per axis, or per space axis (the others are not transformed)
+  space_only <- n_space > 0 &&
+    n_space < length(axes) &&
+    nrow(x) == n_space &&
+    ncol(x) == n_space + 1L
+  if (!space_only && (nrow(x) != n_rows || ncol(x) != n_cols)) {
+    message <- paste0(
       "'affine' must be a ",
       n_rows,
       " x ",
@@ -407,14 +524,32 @@ ome_ct_remove <- function(x, output) {
       output$name,
       "', one column per axis of '",
       input$name,
-      "' and one for the translation), got ",
-      nrow(x),
-      " x ",
-      ncol(x)
+      "' and one for the translation)"
     )
+    if (n_space > 0 && n_space < length(axes)) {
+      message <- paste0(
+        message,
+        ", or a ",
+        n_space,
+        " x ",
+        n_space + 1L,
+        " matrix for the space axes (",
+        toString(axes[is_space]),
+        ")"
+      )
+    }
+    .stop_transformation(where, message, ", got ", nrow(x), " x ", ncol(x))
   }
   if (!all(is.finite(x))) {
     .stop_transformation(where, "'affine' must only contain finite values")
+  }
+  if (space_only) {
+    # the other axes are kept as they are
+    full <- cbind(diag(length(axes)), 0)
+    space <- which(is_space)
+    full[space, space] <- x[, seq_along(space), drop = FALSE]
+    full[space, ncol(full)] <- x[, ncol(x)]
+    x <- full
   }
   # array of rows
   lapply(seq_len(nrow(x)), function(i) as.list(as.numeric(x[i, ])))

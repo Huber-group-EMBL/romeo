@@ -7,7 +7,7 @@
 extract_levels(x, levels)
 }
 \arguments{
-\item{x}{An \code{ome-zarr} object.}
+\item{x}{An object of \code{ome_zarr} (OME-Zarr) class.}
 
 \item{levels}{Integer vector specifying the levels to extract.}
 }

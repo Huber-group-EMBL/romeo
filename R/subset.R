@@ -8,11 +8,10 @@
 #' resulting dimensions are used to subset the remaining levels, while
 #' conserving the same scaling factor across levels
 #'
-#' @param x An `ome-zarr` object.
+#' @param x An object of `ome_zarr` (OME-Zarr) class.
 #' @param ... Indices to subset the `ome-zarr` object.
 #'
-#' @returns A subset of an object of `ome_zarr` (OME-Zarr) class representing
-#'  an image or label pyramid.
+#' @returns An object of `ome_zarr` (OME-Zarr) class.
 #'
 #' @examples
 #' omezarrzip <- system.file("extdata",

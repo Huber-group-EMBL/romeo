@@ -12,8 +12,7 @@
 #' @importFrom Rarr read_zarr_array read_zarr_attributes
 #' @importFrom ZarrArray ZarrArray
 #'
-#' @returns An object of `ome_zarr` (OME-Zarr) class representing an
-#'  image or label pyramid.
+#' @returns An object of `ome_zarr` (OME-Zarr) class.
 #'
 #' @examples
 #' omezarrzip <- system.file("extdata",

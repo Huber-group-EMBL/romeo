@@ -1,10 +1,10 @@
 #' List the coordinate systems of an OME-Zarr object
 #'
 #' Coordinate systems are named sets of axes. They are only part of the
-#' metadata from OME-NGFF 0.6 onwards.
+#' metadata from OME-NGFF 0.6 onwards, and of spatialdata label and image
+#' elements.
 #'
-#' @param x An `ome_zarr` object, as returned by [ome_read()]. Its coordinate
-#' systems are parsed from its metadata, the file is not read.
+#' @param x An object of `ome_zarr` (OME-Zarr) class.
 #'
 #' @returns A `data.frame` with one row per coordinate system: its `name`,
 #' its `axes` (comma-separated) and whether it is the `intrinsic` coordinate
@@ -21,9 +21,8 @@
 #' x <- ome_read(td)
 #' ome_cs_info(x)
 ome_cs_info <- function(x) {
-  metadata <- .get_object_metadata(x)
-  multiscale <- .parse_multiscale_metadata(metadata)
-  coordinate_systems <- multiscale$coordinateSystems
+  parsed <- .parse_coordinate_metadata(.get_object_metadata(x))
+  coordinate_systems <- parsed$systems
 
   name <- vapply(coordinate_systems, function(cs) cs$name, character(1))
   axes <- vapply(
@@ -37,6 +36,40 @@ ome_cs_info <- function(x) {
   data.frame(
     name = name,
     axes = axes,
-    intrinsic = name == .get_intrinsic_name(multiscale)
+    intrinsic = name == parsed$intrinsic
   )
+}
+
+#' @keywords internal
+.get_cs_spatialdata <- function(multiscale) {
+  transformations <- multiscale$coordinateTransformations
+
+  intrinsic <- transformations[[1]]$input
+  if (is.null(intrinsic)) {
+    axes <- multiscale$axes
+    intrinsic <- list(
+      name = paste(
+        vapply(axes, function(axis) axis$name, character(1)),
+        collapse = ""
+      ),
+      axes = axes
+    )
+  }
+
+  references <- c(
+    list(intrinsic),
+    unlist(
+      lapply(transformations, function(ct) list(ct$input, ct$output)),
+      recursive = FALSE
+    )
+  )
+  references <- Filter(Negate(is.null), references)
+  # a reference can also be the name of a coordinate system
+  references <- lapply(references, function(cs) {
+    if (is.character(cs)) list(name = cs, axes = list()) else cs
+  })
+
+  # each coordinate system once, in order of appearance
+  names <- vapply(references, function(cs) cs$name, character(1))
+  references[!duplicated(names)]
 }

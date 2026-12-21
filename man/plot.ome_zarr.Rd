@@ -7,7 +7,7 @@
 \method{plot}{ome_zarr}(x, level = 1, ...)
 }
 \arguments{
-\item{x}{An \code{ome_zarr} object.}
+\item{x}{An object of \code{ome_zarr} (OME-Zarr) class.}
 
 \item{level}{Integer. The scale level to plot. Defaults to \code{1}
 (the highest resolution).}

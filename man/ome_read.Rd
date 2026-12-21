@@ -20,8 +20,7 @@ may result in better performance.}
 \item{validate}{Logical.If \code{TRUE} (the default), validate the OME-Zarr file.}
 }
 \value{
-An object of \code{ome_zarr} (OME-Zarr) class representing an
-image or label pyramid.
+An object of \code{ome_zarr} (OME-Zarr) class.
 }
 \description{
 Read a multiscale OME-Zarr file

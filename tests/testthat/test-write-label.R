@@ -10,8 +10,8 @@ lbl_file <- system.file("images", "nuclei.tif", package = "EBImage")
 lbl <- getFrames(readImage(lbl_file))[[1]]
 lbl <- lbl > otsu(lbl)
 
-test_that("writing 0.4 and 0.5 labels works", {
-  lapply(c("0.4", "0.5"), \(.) {
+test_that("writing 0.4, 0.5 and 0.6 labels works", {
+  lapply(c("0.4", "0.5", "0.6"), \(.) {
     # path
     td <- tempfile(fileext = ".ome.zarr")
 
@@ -34,8 +34,8 @@ test_that("writing 0.4 and 0.5 labels works", {
   })
 })
 
-test_that("writing 0.4 and 0.5 labels works (with images)", {
-  lapply(c("0.4", "0.5"), \(.) {
+test_that("writing 0.4, 0.5 and 0.6 labels works (with images)", {
+  lapply(c("0.4", "0.5", "0.6"), \(.) {
     # path
     td <- tempfile(fileext = ".ome.zarr")
 
@@ -76,7 +76,7 @@ test_that("writing 0.4 and 0.5 labels works (with images)", {
 
     # check labels group metadata
     label_meta <- Rarr::read_zarr_attributes(file.path(td, "labels"))
-    if (. == "0.5") {
+    if (. %in% c("0.5", "0.6")) {
       label_meta <- label_meta$ome
     }
     expect_contains(names(label_meta), "labels")

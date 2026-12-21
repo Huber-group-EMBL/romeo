@@ -3,6 +3,20 @@ template:
   bootstrap: 5
 
 reference:
-  - title: "Validate, read & write OME-Zarr data in R"
+  - title: "Validate, read & write OME-Zarr data"
     contents:
+<<<<<<< HEAD
       - starts_with("ome_")
+=======
+      - starts_with("ome_")
+      - -starts_with("ome_cs_")
+      - -starts_with("ome_ct_")
+  - title: "Coordinate systems and transformations"
+    contents:
+      - starts_with("ome_cs_")
+      - starts_with("ome_ct_")
+  - title: "Manipulating `ome_zarr` objects"
+    contents:
+      - ends_with(".ome_zarr")
+      - extract_levels
+>>>>>>> main

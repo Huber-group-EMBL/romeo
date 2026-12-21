@@ -70,8 +70,8 @@ test_that("writing from array works", {
 
 
 # writing
-test_that("writing 0.4 and 0.5 works", {
-  lapply(c("0.4", "0.5"), \(.) {
+test_that("writing 0.4, 0.5 and 0.6 works", {
+  lapply(c("0.4", "0.5", "0.6"), \(.) {
     # path
     td <- tempfile(fileext = ".ome.zarr")
 
@@ -90,7 +90,7 @@ test_that("writing 0.4 and 0.5 works", {
     # zarr exists
     expect_true(zarr_exists(td))
 
-    # check version, 0.4 or 0.5
+    # check version, 0.4, 0.5 or 0.6
     expect_identical(.get_version(Rarr::read_zarr_attributes(td)), .)
 
     # length(scalefactors) + 1 is the number of scales

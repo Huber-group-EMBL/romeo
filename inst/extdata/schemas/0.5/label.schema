@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "label.schema",
+  "$id": "https://ngff.openmicroscopy.org/0.5/schemas/label.schema",
   "title": "OME-Zarr labelled image schema",
   "description": "The zarr.json attributes key",
   "type": "object",

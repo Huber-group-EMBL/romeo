@@ -20,15 +20,14 @@ may result in better performance.}
 \item{validate}{Logical.If \code{TRUE} (the default), validate the OME-Zarr file.}
 }
 \value{
-An object of \code{ome_zarr} (OME-Zarr) class representing an
-image or label pyramid.
+An object of \code{ome_zarr} (OME-Zarr) class.
 }
 \description{
 Read a multiscale OME-Zarr file
 }
 \examples{
 omezarrzip <- system.file("extdata",
-                          "test_ngff_image_v04.ome.zarr.zip",
+                          "test_ngff_image_v05.ome.zarr.zip",
                           package = "romeo")
 dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)

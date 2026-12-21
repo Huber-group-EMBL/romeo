@@ -13,12 +13,11 @@
 #' @importFrom Rarr read_zarr_array read_zarr_attributes
 #' @importFrom ZarrArray ZarrArray
 #'
-#' @returns An object of `ome_zarr` (OME-Zarr) class representing an
-#'  image or label pyramid.
+#' @returns An object of `ome_zarr` (OME-Zarr) class.
 #'
 #' @examples
 #' omezarrzip <- system.file("extdata",
-#'                           "test_ngff_image_v04.ome.zarr.zip",
+#'                           "test_ngff_image_v05.ome.zarr.zip",
 #'                           package = "romeo")
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
@@ -49,6 +48,7 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
     img
   })
 
+<<<<<<< HEAD
   new(
     "ome_zarr",
     levels = S4Vectors:::new_SimpleList_from_list("ImageList", x),
@@ -65,4 +65,46 @@ ome_read <- function(path, s3_client = NULL, lazy = TRUE, validate = TRUE) {
   } else {
     Rarr::read_zarr_array(path, s3_client = s3_client)
   }
+=======
+  x <- mapply(
+    function(img, scale) {
+      attr(img, "scale") <- scale
+      img
+    },
+    x,
+    lapply(scales$datasets, .get_dataset_scale, n = length(dim_names)),
+    SIMPLIFY = FALSE
+  )
+  class(x) <- "ome_zarr"
+  attr(x, "type") <- type
+  attr(x, "version") <- ome_version
+  if (!is.null(dim_names)) {
+    attr(x, "dim_names") <- dim_names
+  }
+  attr(x, "metadata") <- group_attributes
+
+  x
+>>>>>>> main
+}
+
+#' @keywords internal
+.read_multiscale_metadata <- function(path, s3_client = NULL) {
+  group_attributes <- Rarr::read_zarr_attributes(path, s3_client = s3_client)
+  .parse_multiscale_metadata(group_attributes)
+}
+
+# The multiscale metadata of the attributes of a group (as in the `metadata`
+# attribute of an `ome_zarr` object), only for OME-NGFF 0.6.
+#' @keywords internal
+.parse_multiscale_metadata <- function(metadata) {
+  ome_version <- .get_version(metadata) %||% "unknown"
+  if (!identical(ome_version, "0.6")) {
+    stop(
+      "Coordinate systems and transformations require OME-NGFF 0.6, ",
+      "found version ",
+      ome_version
+    )
+  }
+
+  .get_scales(metadata, ome_version)
 }

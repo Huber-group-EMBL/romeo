@@ -1,0 +1,172 @@
+---
+title: "Coordinate systems and transformations"
+date: "`r BiocStyle::doc_date()`"
+author:
+  - name: Hugo Gruson
+    affiliation: EMBL Heidelberg
+    email: hugo.gruson@embl.de
+  - name: Artür Manukyan
+    affiliation: MDC-BIMSB
+    email: artur-man@hotmail.com
+package: "`r BiocStyle::pkg_ver('romeo')`"
+vignette: >
+  %\VignetteIndexEntry{Coordinate systems and transformations in romeo}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+output:
+  BiocStyle::html_document
+---
+
+# Introduction
+
+Coordinate systems and transformations were introduced to OME-NGFF/Zarr (<https://ngff.openmicroscopy.org/>) by
+[RFC-5](https://ngff.openmicroscopy.org/rfc/5/index.html) and are only available
+from OME-NGFF version 0.6 onwards.
+
+This vignette shows how to read the coordinate systems and coordinate
+transformations of an OME-Zarr store using `r BiocStyle::Biocpkg("romeo")`.
+
+# Coordinate systems
+
+In an OME-Zarr store, **coordinate systems** are named sets of axes, 
+e.g. `x`, `y` and `c`, that describe physical and temporal positioning as well 
+as other properties of the image data. Here, each axis has a type (`space`, `time`, 
+`channel` etc.) and, optionally, a unit (e.g. `micrometer`). 
+
+```{r data}
+library(romeo)
+omezarrzip <- system.file(
+  "extdata",
+  "test_ngff_image_v06.ome.zarr.zip",
+  package = "romeo"
+)
+td <- withr::local_tempfile(fileext = ".ome.zarr")
+dir.create(td)
+unzip(omezarrzip, exdir = td)
+```
+
+`ome_cs_info()` takes an `ome_zarr` object, as returned by `ome_read()`, and
+returns a `data.frame` with one row per coordinate system: its `name`, its
+`axes` and whether it is the `intrinsic` one. The coordinate systems are parsed
+from the metadata of the object.
+
+```{r list}
+x <- ome_read(td)
+ome_cs_info(x)
+```
+
+Labels are listed in the same way, using the object read from the label group:
+
+```{r list_label}
+x <- ome_read(file.path(td, "labels/blobs"))
+ome_cs_info(x)
+```
+
+Files with an OME-NGFF version older than 0.6 do not have named coordinate
+systems, so listing them is an error.
+
+# Coordinate transformations
+
+A **coordinate transformation** maps a coordinate system to another one, e.g. with a
+scaling or a translation. `ome_ct_info()` returns a
+`data.frame` with one row per transformation: its `type`, its `input` and its
+`output`.
+
+```{r list_transformations}
+x <- ome_read(td)
+ome_ct_info(x)
+```
+
+This file defines five transformations from the `physical` coordinate system: a
+scale, a translation, an affine transformation, a sequence of all three and a
+link to the `physical` coordinate system of the label of the image
+(`labels/blobs`).
+
+## Adding transformations
+
+`ome_ct_add()` adds a transformation from a coordinate
+system (the `input`, by default the intrinsic one) to a new coordinate system
+(the `output`), which has the axes of the input. The transformation is a list
+with its `type` and its parameters, which have one value per axis of the input
+(`y` and `x` here).
+
+The transformation is added to the metadata of the object, which `ome_ct_add()`
+returns. The file is not modified.
+
+A scale transformation:
+
+```{r add_scale}
+x <- ome_read(td)
+x <- ome_ct_add(x = x,
+                transformation = list(type = "scale", scale = c(2, 2)),
+                output = "scale_new")
+```
+
+An affine transformation is a matrix with one row per axis and one column per
+axis plus one, for the translation. This one rotates by 90 degrees and shifts
+`y` by 100:
+
+```{r add_affine}
+affine <- matrix(c(0, -1, 100,
+                   1,  0,   0),
+                 nrow = 2, byrow = TRUE)
+x <- ome_ct_add(x = x,
+                transformation = list(type = "affine", affine = affine),
+                output = "affine_new")
+```
+
+Both transformations are now listed, and their output coordinate systems exist:
+
+```{r list_added}
+ome_ct_info(x)
+ome_cs_info(x)
+```
+
+## Removing transformations
+
+`ome_ct_remove()` removes the transformation to a
+coordinate system, given by its name (the `output`), together with that
+coordinate system. It returns the object with the changed metadata, the file is
+not modified either. Here, we remove the two transformations added above:
+
+```{r remove}
+x <- ome_ct_remove(x, output = "scale_new")
+x <- ome_ct_remove(x, output = "affine_new")
+ome_ct_info(x)
+```
+
+The intrinsic coordinate system cannot be removed, nor can a coordinate system
+that is the input of another transformation.
+
+# Working with SpatialData
+
+Specification of SpatialData image and label elements also allow coordinate
+transformations similar to OME-NGFF spec v0.6. Thus, `romeo` can be used
+to interface with their metadata as well. 
+
+Here, we use an example dataset from the `biocpkg("spatialdataR)` package.
+
+```{r list_spatialdata, eval = requireNamespace("spatialdataR", quietly = TRUE)}
+blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
+x <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
+ome_cs_info(x)
+ome_ct_info(x)
+```
+
+We can also add and remove transformations from SpatialData elements. 
+
+```{r addrm_spatialdata, eval = requireNamespace("spatialdataR", quietly = TRUE)}
+x <- ome_ct_add(x = x,
+                transformation = list(type = "scale", scale = c(2, 2)),
+                output = "scale")
+ome_ct_info(x)
+x <- ome_ct_remove(x, "scale")
+ome_ct_info(x)
+```
+
+# Appendix
+
+## Session info {.unnumbered}
+```{r, session-info, echo = FALSE}
+sessionInfo()
+```

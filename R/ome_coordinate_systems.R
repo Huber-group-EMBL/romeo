@@ -1,4 +1,4 @@
-#' List the coordinate systems of an OME-Zarr file
+#' List the coordinate systems of an OME-Zarr object
 #'
 #' Coordinate systems are named sets of axes. They are only part of the
 #' metadata from OME-NGFF 0.6 onwards, and of spatialdata elements
@@ -6,7 +6,8 @@
 #' these are the inputs and outputs of their coordinate transformations. Their
 #' intrinsic coordinate system is named after its axes (e.g. `yx`).
 #'
-#' @inheritParams ome_read
+#' @param x An `ome_zarr` object, as returned by [ome_read()]. Its coordinate
+#' systems are parsed from its metadata, the file is not read.
 #'
 #' @returns A `data.frame` with one row per coordinate system: its `name`,
 #' its `axes` (comma-separated) and whether it is the `intrinsic` coordinate
@@ -20,17 +21,18 @@
 #'                           package = "romeo")
 #' dir.create(td <- tempfile())
 #' unzip(omezarrzip, exdir = td)
-#' ome_cs_info(td)
-ome_cs_info <- function(path, s3_client = NULL) {
-  group_attributes <- Rarr::read_zarr_attributes(path, s3_client = s3_client)
-  ome_version <- .get_version(group_attributes) %||% "unknown"
+#' x <- ome_read(td)
+#' ome_cs_info(x)
+ome_cs_info <- function(x) {
+  metadata <- .get_object_metadata(x)
+  ome_version <- .get_version(metadata) %||% "unknown"
 
   if (identical(ome_version, "0.5-dev-spatialdata")) {
-    multiscale <- .get_scales(group_attributes, ome_version)
+    multiscale <- .get_scales(metadata, ome_version)
     coordinate_systems <- .get_cs_spatialdata(multiscale)
     intrinsic <- coordinate_systems[[1]]$name
   } else {
-    multiscale <- .read_multiscale_metadata(path, s3_client = s3_client)
+    multiscale <- .parse_multiscale_metadata(metadata)
     coordinate_systems <- multiscale$coordinateSystems
     intrinsic <- .get_intrinsic_name(multiscale)
   }

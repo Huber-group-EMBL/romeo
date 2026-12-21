@@ -35,3 +35,14 @@ generate_image_v06 <- function(env = parent.frame()) {
   )
   td
 }
+
+# The multiscale metadata of an ome_zarr object, as in its `metadata` attribute
+multiscale_of <- function(x) {
+  .parse_multiscale_metadata(attr(x, "metadata"))
+}
+
+# The bytes of the metadata of a group, to check the file is not modified
+read_zarr_json <- function(path) {
+  file <- file.path(path, "zarr.json")
+  readBin(file, "raw", file.size(file))
+}

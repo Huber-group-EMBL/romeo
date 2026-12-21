@@ -1,27 +1,26 @@
 library(testthat)
 
-# The last transformation is the added one, its output coordinate system exists
-# and has the axes of its input, and the file is still valid.
-expect_added <- function(path, type, input, output, valid = "image") {
-  transformations <- ome_ct_info(path)
+# The last transformation is the added one, and its output coordinate system
+# exists and has the axes of its input.
+expect_added <- function(x, type, input, output) {
+  transformations <- ome_ct_info(x)
   expect_identical(
     as.list(transformations[nrow(transformations), ]),
     list(type = type, input = input, output = output)
   )
 
-  systems <- ome_cs_info(path)
+  systems <- ome_cs_info(x)
   expect_identical(
     systems$axes[systems$name == output],
     systems$axes[systems$name == input]
   )
   expect_false(systems$intrinsic[systems$name == output])
-
-  expect_identical(ome_validate(path), valid)
 }
 
 # the last transformation, as in the metadata
-last_transformation <- function(path) {
-  transformations <- .read_multiscale_metadata(path)$coordinateTransformations
+last_transformation <- function(x) {
+  transformations <- .parse_multiscale_metadata(attr(x, "metadata"))
+  transformations <- transformations$coordinateTransformations
   transformations[[length(transformations)]]
 }
 
@@ -29,48 +28,52 @@ last_transformation <- function(path) {
 
 test_that("a scale is added", {
   td <- local_example("0.6")
+  x <- ome_read(td)
 
-  expect_invisible(
-    ome_ct_add(
-      td,
-      list(type = "scale", scale = c(2, 4)),
-      output = "scaled"
-    )
+  y <- ome_ct_add(
+    x,
+    list(type = "scale", scale = c(2, 4)),
+    output = "scaled"
   )
-  expect_added(td, "scale", "physical", "scaled")
-  expect_equal(unlist(last_transformation(td)$scale), c(2, 4))
+  expect_s3_class(y, "ome_zarr")
+  expect_added(y, "scale", "physical", "scaled")
+  expect_equal(unlist(last_transformation(y)$scale), c(2, 4))
+
+  # x is not modified, a modified copy is returned
+  expect_identical(nrow(ome_ct_info(x)), 5L)
+  expect_identical(nrow(ome_ct_info(y)), 6L)
 })
 
 test_that("a translation is added", {
-  td <- local_example("0.6")
+  x <- ome_read(local_example("0.6"))
 
-  ome_ct_add(
-    td,
+  x <- ome_ct_add(
+    x,
     list(type = "translation", translation = c(10, -20)),
     output = "moved"
   )
-  expect_added(td, "translation", "physical", "moved")
-  expect_equal(unlist(last_transformation(td)$translation), c(10, -20))
+  expect_added(x, "translation", "physical", "moved")
+  expect_equal(unlist(last_transformation(x)$translation), c(10, -20))
 })
 
 test_that("an affine transformation is added", {
-  td <- local_example("0.6")
+  x <- ome_read(local_example("0.6"))
   affine <- rbind(c(0, -1, 100), c(1, 0, 0))
 
-  ome_ct_add(
-    td,
+  x <- ome_ct_add(
+    x,
     list(type = "affine", affine = affine),
     output = "rotated"
   )
-  expect_added(td, "affine", "physical", "rotated")
+  expect_added(x, "affine", "physical", "rotated")
   expect_equal(
-    do.call(rbind, lapply(last_transformation(td)$affine, unlist)),
+    do.call(rbind, lapply(last_transformation(x)$affine, unlist)),
     affine
   )
 })
 
 test_that("a sequence is added", {
-  td <- local_example("0.6")
+  x <- ome_read(local_example("0.6"))
   sequence <- list(
     type = "sequence",
     transformations = list(
@@ -80,10 +83,10 @@ test_that("a sequence is added", {
     )
   )
 
-  ome_ct_add(td, sequence, output = "chained")
-  expect_added(td, "sequence", "physical", "chained")
+  x <- ome_ct_add(x, sequence, output = "chained")
+  expect_added(x, "sequence", "physical", "chained")
 
-  members <- last_transformation(td)$transformations
+  members <- last_transformation(x)$transformations
   expect_identical(
     vapply(members, function(member) member$type, character(1)),
     c("scale", "translation", "affine")
@@ -93,65 +96,96 @@ test_that("a sequence is added", {
 })
 
 test_that("a sequence of a single transformation is added", {
-  td <- local_example("0.6")
+  x <- ome_read(local_example("0.6"))
   sequence <- list(
     type = "sequence",
     transformations = list(list(type = "scale", scale = c(2, 2)))
   )
 
-  ome_ct_add(td, sequence, output = "chained")
-  expect_added(td, "sequence", "physical", "chained")
-  expect_length(last_transformation(td)$transformations, 1)
+  x <- ome_ct_add(x, sequence, output = "chained")
+  expect_added(x, "sequence", "physical", "chained")
+  expect_length(last_transformation(x)$transformations, 1)
 })
 
 test_that("a transformation is added from another coordinate system", {
-  td <- local_example("0.6")
+  x <- ome_read(local_example("0.6"))
 
   # from an existing one
-  ome_ct_add(
-    td,
+  x <- ome_ct_add(
+    x,
     list(type = "scale", scale = c(2, 2)),
     output = "scaled",
     input = "translation"
   )
-  expect_added(td, "scale", "translation", "scaled")
+  expect_added(x, "scale", "translation", "scaled")
 
   # from an added one
-  ome_ct_add(
-    td,
+  x <- ome_ct_add(
+    x,
     list(type = "translation", translation = c(1, 1)),
     output = "moved",
     input = "scaled"
   )
-  expect_added(td, "translation", "scaled", "moved")
+  expect_added(x, "translation", "scaled", "moved")
 })
 
 test_that("a transformation is added to a label", {
   td <- local_example("0.6")
-  blobs <- file.path(td, "labels/blobs")
+  x <- ome_read(td)
+  blobs <- ome_read(file.path(td, "labels/blobs"))
   expect_identical(nrow(ome_ct_info(blobs)), 0L)
 
-  ome_ct_add(
+  blobs <- ome_ct_add(
     blobs,
     list(type = "translation", translation = c(5, 5)),
     output = "shifted"
   )
-  expect_added(blobs, "translation", "physical", "shifted", valid = "label")
+  expect_added(blobs, "translation", "physical", "shifted")
   expect_identical(nrow(ome_ct_info(blobs)), 1L)
 
   # the image is not modified
-  expect_identical(nrow(ome_ct_info(td)), 5L)
+  expect_identical(nrow(ome_ct_info(x)), 5L)
+})
+
+test_that("a subset keeps its metadata and receives the transformation", {
+  x <- ome_read(local_example("0.6"))[1:5, 1:5]
+
+  x <- ome_ct_add(
+    x,
+    list(type = "scale", scale = c(2, 2)),
+    output = "scaled"
+  )
+  expect_added(x, "scale", "physical", "scaled")
+})
+
+test_that("the file is not modified", {
+  td <- local_example("0.6")
+  before <- read_zarr_json(td)
+  x <- ome_read(td)
+
+  x <- ome_ct_add(
+    x,
+    list(type = "scale", scale = c(2, 2)),
+    output = "scaled"
+  )
+  x <- ome_ct_remove(x, "translation")
+
+  expect_identical(read_zarr_json(td), before)
+  expect_identical(
+    ome_ct_info(ome_read(td))$output,
+    c("scale", "translation", "affine", "sequence", "labels/blobs:physical")
+  )
 })
 
 # possible errors after addition ####
 
 test_that("adding transformations requires OME-NGFF 0.6", {
   for (version in c("0.4", "0.5")) {
-    td <- local_example(version)
+    x <- ome_read(local_example(version))
 
     expect_error(
       ome_ct_add(
-        td,
+        x,
         list(type = "scale", scale = c(1, 1)),
         output = "scaled"
       ),
@@ -173,7 +207,7 @@ test_that("transformations of spatialdata elements cannot be added yet", {
   for (element in elements) {
     expect_error(
       ome_ct_add(
-        element,
+        ome_read(element),
         list(type = "scale", scale = c(1, 1)),
         output = "scaled"
       ),
@@ -182,19 +216,31 @@ test_that("transformations of spatialdata elements cannot be added yet", {
   }
 })
 
-read_zarr_json <- function(path) {
-  file <- file.path(path, "zarr.json")
-  readBin(file, "raw", file.size(file))
-}
+test_that("the input is an ome_zarr object with metadata", {
+  td <- local_example("0.6")
+  scale <- list(type = "scale", scale = c(2, 2))
+
+  # the path is not accepted, the object is not read from the file
+  expect_error(
+    ome_ct_add(td, scale, output = "scaled"),
+    "'x' must be an ome_zarr object"
+  )
+
+  # extracting several levels drops the metadata
+  x <- extract_levels(ome_read(td), c(1, 3))
+  expect_error(
+    ome_ct_add(x, scale, output = "scaled"),
+    "ome_zarr object has no metadata"
+  )
+})
 
 test_that("invalid coordinate systems", {
-  td <- local_example("0.6")
-  before <- read_zarr_json(td)
+  x <- ome_read(local_example("0.6"))
   scale <- list(type = "scale", scale = c(2, 2))
 
   expect_error(
     ome_ct_add(
-      td,
+      x,
       scale,
       output = "scaled",
       input = "nope"
@@ -202,24 +248,24 @@ test_that("invalid coordinate systems", {
     "input coordinate system 'nope' does not exist"
   )
   expect_error(
-    ome_ct_add(td, scale, output = "scale"),
+    ome_ct_add(x, scale, output = "scale"),
     "output coordinate system 'scale' already exists"
   )
   # the input cannot be the output
   expect_error(
-    ome_ct_add(td, scale, output = "physical"),
+    ome_ct_add(x, scale, output = "physical"),
     "output coordinate system 'physical' already exists"
   )
 
   # names are strings
   for (name in list(1, NA_character_, "", c("a", "b"))) {
     expect_error(
-      ome_ct_add(td, scale, output = name),
+      ome_ct_add(x, scale, output = name),
       "'output' must be the name of a coordinate system"
     )
     expect_error(
       ome_ct_add(
-        td,
+        x,
         scale,
         output = "scaled",
         input = name
@@ -228,21 +274,18 @@ test_that("invalid coordinate systems", {
     )
   }
   expect_error(
-    ome_ct_add(td, scale, output = NULL),
+    ome_ct_add(x, scale, output = NULL),
     "'output' must be the name of a coordinate system"
   )
-  expect_error(ome_ct_add(td, scale), "output")
-
-  expect_identical(read_zarr_json(td), before)
+  expect_error(ome_ct_add(x, scale), "output")
 })
 
 test_that("invalid coordinate transformations", {
-  td <- local_example("0.6")
-  before <- read_zarr_json(td)
+  x <- ome_read(local_example("0.6"))
 
   expect_error(
     ome_ct_add(
-      td,
+      x,
       list(type = "scale", scale = c(1, 1, 1)),
       output = "scaled"
     ),
@@ -250,31 +293,29 @@ test_that("invalid coordinate transformations", {
   )
   expect_error(
     ome_ct_add(
-      td,
+      x,
       list(type = "rotation", rotation = 1),
       output = "rotated"
     ),
     "type 'rotation' is not supported"
   )
   expect_error(
-    ome_ct_add(td, "scale", output = "scaled"),
+    ome_ct_add(x, "scale", output = "scaled"),
     "must be a named list with a 'type'"
   )
-
-  expect_identical(read_zarr_json(td), before)
 })
 
 test_that("main metadata is preserved after addition", {
-  td <- local_example("0.6")
+  x <- ome_read(local_example("0.6"))
 
   # before and after
-  before <- .read_multiscale_metadata(td)
-  ome_ct_add(
-    td,
+  before <- multiscale_of(x)
+  y <- ome_ct_add(
+    x,
     list(type = "scale", scale = c(2, 4)),
     output = "scaled"
   )
-  after <- .read_multiscale_metadata(td)
+  after <- multiscale_of(y)
 
   # same metadata elements between before and after
   expect_equal(after$datasets, before$datasets)
@@ -295,60 +336,49 @@ test_that("main metadata is preserved after addition", {
     length(before$coordinateTransformations) + 1
   )
 
-  # still readable
-  x <- ome_read(td)
-  expect_length(x, 5)
-  expect_identical(dimnames(x), c("y", "x"))
+  # the rest of the metadata and the object are kept
+  expect_equal(
+    attr(y, "metadata")[names(attr(y, "metadata")) != "ome"],
+    attr(x, "metadata")[names(attr(x, "metadata")) != "ome"]
+  )
+  expect_equal(attr(y, "metadata")$ome$version, attr(x, "metadata")$ome$version)
+  expect_identical(class(y), class(x))
+  expect_length(y, 5)
+  expect_identical(dimnames(y), c("y", "x"))
+  expect_identical(attr(y, "version"), attr(x, "version"))
+  expect_identical(attr(y, "type"), attr(x, "type"))
 })
 
 test_that("the intrinsic coordinate system is the default input", {
-  td <- generate_image_v06()
-  expect_identical(nrow(ome_ct_info(td)), 0L)
+  x <- ome_read(generate_image_v06())
+  expect_identical(nrow(ome_ct_info(x)), 0L)
 
-  ome_ct_add(
-    td,
+  x <- ome_ct_add(
+    x,
     list(type = "scale", scale = c(2, 2, 1)),
     output = "aligned"
   )
-  expect_added(td, "scale", "intrinsic", "aligned")
-  expect_identical(ome_cs_info(td)$axes, rep("x,y,c", 2))
-
-  # a label written afterwards is linked, and the transformation is kept
-  suppressMessages(
-    ome_write(
-      array(1, dim = c(16, 16)),
-      path = td,
-      axes = c("x", "y"),
-      version = "0.6",
-      scalefactors = 2,
-      storage_options = list(chunk_dim = c(16, 16)),
-      type = "label",
-      label_name = "l1"
-    )
-  )
-  expect_identical(
-    ome_ct_info(td)$type,
-    c("scale", "identity")
-  )
+  expect_added(x, "scale", "intrinsic", "aligned")
+  expect_identical(ome_cs_info(x)$axes, rep("x,y,c", 2))
 })
 
 test_that("the parameters follow the axes of the input", {
-  td <- generate_image_v06()
+  x <- ome_read(generate_image_v06())
 
   expect_error(
     ome_ct_add(
-      td,
+      x,
       list(type = "scale", scale = c(2, 2)),
       output = "aligned"
     ),
     "'scale' must have 3 value\\(s\\), one per axis of 'intrinsic' \\(x, y, c\\)"
   )
-  ome_ct_add(
-    td,
+  x <- ome_ct_add(
+    x,
     list(type = "translation", translation = c(10, 20, 0)),
     output = "moved"
   )
-  expect_equal(unlist(last_transformation(td)$translation), c(10, 20, 0))
+  expect_equal(unlist(last_transformation(x)$translation), c(10, 20, 0))
 })
 
 # .make_transformation ####

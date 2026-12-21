@@ -2,13 +2,12 @@
 % Please edit documentation in R/ome_coordinate_transformations.R
 \name{ome_ct_add}
 \alias{ome_ct_add}
-\title{Add a coordinate transformation to an OME-Zarr file}
+\title{Add a coordinate transformation to an OME-Zarr object}
 \usage{
-ome_ct_add(path, transformation, output, input = NULL)
+ome_ct_add(x, transformation, output, input = NULL)
 }
 \arguments{
-\item{path}{Path to the OME-Zarr file. For the transformations of a label,
-use the path of its group (\verb{<path>/labels/<name>}).}
+\item{x}{An \code{ome_zarr} object, as returned by \code{\link[=ome_read]{ome_read()}}.}
 
 \item{transformation}{The transformation, a named list with its \code{type} and
 parameters. Scale, translation and affine transformations keep the axes of
@@ -33,7 +32,8 @@ intrinsic coordinate system, i.e. the one the datasets (resolution levels)
 are transformed to (see \code{\link[=ome_cs_info]{ome_cs_info()}}).}
 }
 \value{
-\code{path}, invisibly.
+\code{x}, with the transformation and the coordinate system added to its
+metadata.
 }
 \description{
 Adds a transformation from an existing coordinate system (the \code{input}) to a
@@ -41,18 +41,23 @@ new coordinate system (the \code{output}), which is created with the axes of the
 \code{input}. Coordinate transformations are only part of the metadata from
 OME-NGFF 0.6 onwards.
 }
+\details{
+The transformation is added to the metadata of the object, which is returned.
+The file is not modified.
+}
 \examples{
 omezarrzip <- system.file("extdata",
                           "test_ngff_image_v06.ome.zarr.zip",
                           package = "romeo")
 dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)
+x <- ome_read(td)
 
-ome_ct_add(
-  td,
+x <- ome_ct_add(
+  x,
   transformation = list(type = "scale", scale = c(2, 2)),
   output = "scaled"
 )
-ome_ct_info(td)
-ome_cs_info(td)
+ome_ct_info(x)
+ome_cs_info(x)
 }

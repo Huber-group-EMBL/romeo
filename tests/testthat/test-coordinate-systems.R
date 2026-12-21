@@ -1,11 +1,11 @@
 library(utils)
 library(withr)
 
-test_that("coordinate systems of an OME-Zarr file are listed", {
+test_that("coordinate systems of an OME-Zarr object are listed", {
   td <- local_example("0.6")
 
   # image
-  x <- ome_cs_info(td)
+  x <- ome_cs_info(ome_read(td))
   expect_s3_class(x, "data.frame")
   expect_named(x, c("name", "axes", "intrinsic"))
   expect_identical(
@@ -16,7 +16,7 @@ test_that("coordinate systems of an OME-Zarr file are listed", {
   expect_identical(x$intrinsic, c(TRUE, FALSE, FALSE, FALSE, FALSE))
 
   # labels
-  x <- ome_cs_info(file.path(td, "labels/blobs"))
+  x <- ome_cs_info(ome_read(file.path(td, "labels/blobs")))
   expect_identical(x$name, "physical")
   expect_identical(x$axes, "y,x")
   expect_true(x$intrinsic)
@@ -33,7 +33,7 @@ test_that("coordinate systems of an image written by romeo are listed", {
     storage_options = list(chunk_dim = c(16, 16, 1))
   )
 
-  x <- ome_cs_info(td)
+  x <- ome_cs_info(ome_read(td))
   expect_identical(x$name, "intrinsic")
   expect_identical(x$axes, "x,y,c")
   expect_true(x$intrinsic)
@@ -41,10 +41,10 @@ test_that("coordinate systems of an image written by romeo are listed", {
 
 test_that("coordinate systems require OME-NGFF 0.6", {
   for (version in c("0.4", "0.5")) {
-    td <- local_example(version)
+    x <- ome_read(local_example(version))
 
     expect_error(
-      ome_cs_info(td),
+      ome_cs_info(x),
       paste0("require OME-NGFF 0.6, found version ", version)
     )
   }
@@ -56,20 +56,28 @@ test_that("coordinate systems of spatialdata elements are listed", {
   blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
 
   # the intrinsic coordinate system is named after the axes
-  x <- ome_cs_info(file.path(blobs, "images", "blobs_multiscale_image"))
+  x <- ome_cs_info(ome_read(file.path(
+    blobs,
+    "images",
+    "blobs_multiscale_image"
+  )))
   expect_s3_class(x, "data.frame")
   expect_named(x, c("name", "axes", "intrinsic"))
   expect_identical(x$name, c("cyx", "global"))
   expect_identical(x$axes, rep("c,y,x", 2))
   expect_identical(x$intrinsic, c(TRUE, FALSE))
 
-  x <- ome_cs_info(file.path(blobs, "labels", "blobs_multiscale_labels"))
+  x <- ome_cs_info(ome_read(file.path(
+    blobs,
+    "labels",
+    "blobs_multiscale_labels"
+  )))
   expect_identical(x$name, c("yx", "global"))
   expect_identical(x$axes, rep("y,x", 2))
   expect_identical(x$intrinsic, c(TRUE, FALSE))
 
   # the axes of an output can differ from the ones of the input
-  x <- ome_cs_info(file.path(blobs, "labels", "blobs_labels"))
+  x <- ome_cs_info(ome_read(file.path(blobs, "labels", "blobs_labels")))
   expect_identical(
     x$name,
     c("yx", "global", "scale", "translation", "affine", "sequence")
@@ -84,14 +92,14 @@ test_that("coordinate systems of spatialdata elements match spatialdataR", {
   blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
 
   label <- file.path(blobs, "labels", "blobs_labels")
-  x <- ome_cs_info(label)
+  x <- ome_cs_info(ome_read(label))
   expect_identical(
     x$name[!x$intrinsic],
     spatialdataR::CTname(spatialdataR::readLabel(label))
   )
 
   image <- file.path(blobs, "images", "blobs_image")
-  x <- ome_cs_info(image)
+  x <- ome_cs_info(ome_read(image))
   expect_identical(
     x$name[!x$intrinsic],
     spatialdataR::CTname(spatialdataR::readImage(image))
@@ -121,8 +129,19 @@ test_that("the intrinsic coordinate system is found without transformations", {
     digits = NA
   )
 
-  x <- ome_cs_info(element)
+  x <- ome_cs_info(ome_read(element))
   expect_identical(x$name, "cyx")
   expect_identical(x$axes, "c,y,x")
   expect_identical(x$intrinsic, TRUE)
+})
+
+test_that("the input is an ome_zarr object with metadata", {
+  td <- local_example("0.6")
+
+  # the path is not accepted, the object is not read from the file
+  expect_error(ome_cs_info(td), "'x' must be an ome_zarr object")
+
+  # extracting several levels drops the metadata
+  x <- extract_levels(ome_read(td), c(1, 3))
+  expect_error(ome_cs_info(x), "ome_zarr object has no metadata")
 })

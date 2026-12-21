@@ -2,15 +2,13 @@
 % Please edit documentation in R/ome_coordinate_transformations.R
 \name{ome_ct_info}
 \alias{ome_ct_info}
-\title{List the coordinate transformations of an OME-Zarr file}
+\title{List the coordinate transformations of an OME-Zarr object}
 \usage{
-ome_ct_info(path, s3_client = NULL)
+ome_ct_info(x)
 }
 \arguments{
-\item{path}{Path to the OME-Zarr file.}
-
-\item{s3_client}{Object created by \code{\link[paws.storage:s3]{paws.storage::s3()}}. Only required for a
-file on S3. Leave as \code{NULL} for a file on local storage.}
+\item{x}{An \code{ome_zarr} object, as returned by \code{\link[=ome_read]{ome_read()}}. Its coordinate
+transformations are parsed from its metadata, the file is not read.}
 }
 \value{
 A \code{data.frame} with one row per coordinate transformation: its
@@ -27,5 +25,6 @@ omezarrzip <- system.file("extdata",
                           package = "romeo")
 dir.create(td <- tempfile())
 unzip(omezarrzip, exdir = td)
-ome_ct_info(td)
+x <- ome_read(td)
+ome_ct_info(x)
 }

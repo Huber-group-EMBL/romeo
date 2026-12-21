@@ -165,6 +165,24 @@ attr(x, "dim_names")
 plot(x[1:2, 1:50, 1:50])
 ```
 
+# Reading from SpatialData objects
+
+[SpatialData](https://spatialdata.scverse.org) is a Zarr-based framework and
+data format for spatial omics. A SpatialData object stores images and labels as 
+well as points, shapes and tables.
+
+Images and labels follow an OME-NGFF-like specification, so they are read 
+with `ome_read()` as any other OME-Zarr file. Their coordinate systems and 
+transformations are described in `vignette("coordinate-systems", package = "romeo")`.
+
+Here, we use an example dataset from the `biocpkg("spatialdataR)` package.
+
+```{r read_spatialdata, eval = requireNamespace("spatialdataR", quietly = TRUE)}
+blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
+x <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
+plot(x)
+```
+
 # Writing OME-Zarr files
 
 ## Images

@@ -53,22 +53,91 @@ test_that("coordinate transformations require OME-NGFF 0.6", {
   }
 })
 
-# TODO: update when the coordinate transformations of spatialdata elements
-# (0.5-dev-spatialdata) are supported
-test_that("transformations of spatialdata elements are not supported yet", {
+test_that("coordinate transformations of spatialdata elements are listed", {
   skip_if_not_installed("spatialdataR")
 
   blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
-  elements <- c(
-    file.path(blobs, "images", "blobs_multiscale_image"),
-    file.path(blobs, "labels", "blobs_multiscale_labels")
+
+  # the intrinsic coordinate system is named after the axes
+  x <- ome_ct_info(
+    ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
   )
-  for (element in elements) {
-    expect_error(
-      ome_ct_info(ome_read(element)),
-      "require OME-NGFF 0.6, found version 0.5-dev-spatialdata"
-    )
-  }
+  expect_s3_class(x, "data.frame")
+  expect_named(x, c("type", "input", "output"))
+  expect_identical(x$type, "identity")
+  expect_identical(x$input, "cyx")
+  expect_identical(x$output, "global")
+
+  x <- ome_ct_info(
+    ome_read(file.path(blobs, "labels", "blobs_multiscale_labels"))
+  )
+  expect_identical(x$type, "identity")
+  expect_identical(x$input, "yx")
+  expect_identical(x$output, "global")
+
+  # a sequence is listed once, not with its transformations
+  x <- ome_ct_info(ome_read(file.path(blobs, "labels", "blobs_labels")))
+  expect_identical(
+    x$type,
+    c("identity", "scale", "translation", "affine", "sequence")
+  )
+  expect_identical(x$input, rep("yx", 5))
+  expect_identical(
+    x$output,
+    c("global", "scale", "translation", "affine", "sequence")
+  )
+})
+
+test_that("coordinate transformations of spatialdata elements match spatialdataR", {
+  skip_if_not_installed("spatialdataR")
+
+  blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
+
+  label <- file.path(blobs, "labels", "blobs_labels")
+  x <- ome_ct_info(ome_read(label))
+  expect_identical(x$type, spatialdataR::CTtype(spatialdataR::readLabel(label)))
+  expect_identical(
+    x$output,
+    spatialdataR::CTname(spatialdataR::readLabel(label))
+  )
+
+  image <- file.path(blobs, "images", "blobs_image")
+  x <- ome_ct_info(ome_read(image))
+  expect_identical(x$type, spatialdataR::CTtype(spatialdataR::readImage(image)))
+  expect_identical(
+    x$output,
+    spatialdataR::CTname(spatialdataR::readImage(image))
+  )
+})
+
+test_that("a spatialdata element without transformations has no rows", {
+  skip_if_not_installed("spatialdataR")
+
+  blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
+  x <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
+  metadata <- attr(x, "metadata")
+  metadata$ome$multiscales[[1]]$coordinateTransformations <- NULL
+  attr(x, "metadata") <- metadata
+
+  x <- ome_ct_info(x)
+  expect_named(x, c("type", "input", "output"))
+  expect_identical(nrow(x), 0L)
+})
+
+test_that("the input and output can be the names of coordinate systems", {
+  x <- ome_read(local_example("0.6"))
+  before <- ome_ct_info(x)
+
+  # a string instead of an object with a name
+  metadata <- attr(x, "metadata")
+  transformation <- metadata$ome$multiscales[[1]]$coordinateTransformations[[1]]
+  metadata$ome$multiscales[[1]]$coordinateTransformations[[1]]$input <-
+    transformation$input$name
+  metadata$ome$multiscales[[1]]$coordinateTransformations[[1]]$output <-
+    transformation$output$name
+  attr(x, "metadata") <- metadata
+
+  expect_identical(ome_ct_info(x), before)
 })
 
 test_that("the input is an ome_zarr object with metadata", {

@@ -17,7 +17,9 @@ and \code{output} coordinate systems.
 }
 \description{
 Coordinate transformations map a coordinate system to another one. They are
-only part of the metadata from OME-NGFF 0.6 onwards.
+only part of the metadata from OME-NGFF 0.6 onwards, and of spatialdata
+elements (\code{0.5-dev-spatialdata}). The transformations of the datasets
+(resolution levels) are not listed.
 }
 \examples{
 omezarrzip <- system.file("extdata",

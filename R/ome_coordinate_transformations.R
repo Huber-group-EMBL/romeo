@@ -1,7 +1,9 @@
 #' List the coordinate transformations of an OME-Zarr object
 #'
 #' Coordinate transformations map a coordinate system to another one. They are
-#' only part of the metadata from OME-NGFF 0.6 onwards.
+#' only part of the metadata from OME-NGFF 0.6 onwards, and of spatialdata
+#' label and image elements. The transformations of the datasets
+#' (resolution levels) are not listed.
 #'
 #' @param x An `ome_zarr` object, as returned by [ome_read()]. Its coordinate
 #' transformations are parsed from its metadata, the file is not read.
@@ -22,7 +24,13 @@
 #' ome_ct_info(x)
 ome_ct_info <- function(x) {
   metadata <- .get_object_metadata(x)
-  multiscale <- .parse_multiscale_metadata(metadata)
+  ome_version <- .get_version(metadata) %||% "unknown"
+
+  multiscale <- if (identical(ome_version, "0.5-dev-spatialdata")) {
+    .get_scales(metadata, ome_version)
+  } else {
+    .parse_multiscale_metadata(metadata)
+  }
 
   transformations <- multiscale$coordinateTransformations
   data.frame(
@@ -40,10 +48,14 @@ ome_ct_info <- function(x) {
   )
 }
 
-# The input or output of a transformation is a coordinate system (by name), or
-# a coordinate system of another group (by path and name).
+# The input or output of a transformation is a coordinate system (by name, as a
+# string or an object), or a coordinate system of another group (by path and
+# name).
 #' @keywords internal
 .get_ct_reference <- function(reference) {
+  if (is.character(reference)) {
+    return(reference)
+  }
   if (!is.null(reference$name) && !is.null(reference$path)) {
     paste(reference$path, reference$name, sep = ":")
   } else {

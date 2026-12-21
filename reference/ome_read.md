@@ -33,8 +33,7 @@ ome_read(path, s3_client = NULL, lazy = TRUE, validate = TRUE)
 
 ## Value
 
-An object of `ome_zarr` (OME-Zarr) class representing an image or label
-pyramid.
+An object of `ome_zarr` (OME-Zarr) class.
 
 ## Examples
 

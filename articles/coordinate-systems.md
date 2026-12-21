@@ -1,4 +1,4 @@
-# Coordinate systems and transformations in \`romeo\`
+# Coordinate systems and transformations
 
 ## Introduction
 
@@ -186,11 +186,40 @@ ome_ct_info(x)
 The intrinsic coordinate system cannot be removed, nor can a coordinate
 system that is the input of another transformation.
 
+## Working with SpatialData
+
+Specification of SpatialData image and label elements also allow
+coordinate transformations similar to OME-NGFF spec v0.6. Thus, `romeo`
+can be used to interface with their metadata as well.
+
+Here, we use an example dataset from the `biocpkg("spatialdataR)`
+package.
+
+``` r
+
+blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
+x <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
+ome_cs_info(x)
+ome_ct_info(x)
+```
+
+We can also add and remove transformations from SpatialData elements.
+
+``` r
+
+x <- ome_ct_add(x = x,
+                transformation = list(type = "scale", scale = c(2, 2)),
+                output = "scale")
+ome_ct_info(x)
+x <- ome_ct_remove(x, "scale")
+ome_ct_info(x)
+```
+
 ## Appendix
 
 ### Session info
 
-    ## R Under development (unstable) (2026-12-18 r91114)
+    ## R Under development (unstable) (2026-12-19 r91121)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 

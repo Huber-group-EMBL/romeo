@@ -1,7 +1,8 @@
 # List the coordinate systems of an OME-Zarr object
 
 Coordinate systems are named sets of axes. They are only part of the
-metadata from OME-NGFF 0.6 onwards.
+metadata from OME-NGFF 0.6 onwards, and of spatialdata label and image
+elements.
 
 ## Usage
 
@@ -13,10 +14,7 @@ ome_cs_info(x)
 
 - x:
 
-  An `ome_zarr` object, as returned by
-  [`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md).
-  Its coordinate systems are parsed from its metadata, the file is not
-  read.
+  An object of `ome_zarr` (OME-Zarr) class.
 
 ## Value
 

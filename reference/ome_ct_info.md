@@ -1,7 +1,8 @@
 # List the coordinate transformations of an OME-Zarr object
 
 Coordinate transformations map a coordinate system to another one. They
-are only part of the metadata from OME-NGFF 0.6 onwards.
+are only part of the metadata from OME-NGFF 0.6 onwards, and of
+spatialdata label and image elements.
 
 ## Usage
 
@@ -13,10 +14,7 @@ ome_ct_info(x)
 
 - x:
 
-  An `ome_zarr` object, as returned by
-  [`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md).
-  Its coordinate transformations are parsed from its metadata, the file
-  is not read.
+  An object of `ome_zarr` (OME-Zarr) class.
 
 ## Value
 

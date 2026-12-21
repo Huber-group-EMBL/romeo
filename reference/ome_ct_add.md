@@ -1,9 +1,9 @@
 # Add a coordinate transformation to an OME-Zarr object
 
 Adds a transformation from an existing coordinate system (the `input`)
-to a new coordinate system (the `output`), which is created with the
-axes of the `input`. Coordinate transformations are only part of the
-metadata from OME-NGFF 0.6 onwards.
+to a new coordinate system (the `output`). Coordinate transformations
+are only part of the metadata from OME-NGFF 0.6 onwards, and of
+spatialdata label and image elements.
 
 ## Usage
 
@@ -15,29 +15,12 @@ ome_ct_add(x, transformation, output, input = NULL)
 
 - x:
 
-  An `ome_zarr` object, as returned by
-  [`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md).
+  An object of `ome_zarr` (OME-Zarr) class.
 
 - transformation:
 
-  The transformation, a named list with its `type` and parameters.
-  Scale, translation and affine transformations keep the axes of the
-  `input`. Their parameters follow the order of these axes (see
-  [`ome_cs_info()`](https://huber-group-embl.github.io/romeo/reference/ome_cs_info.md)),
-  so axes that should not change (e.g. channels) need a value too (1 for
-  a scale, 0 for a translation). The supported types are:
-
-  - `list(type = "scale", scale = c(0.5, 0.5))`: scale factors, greater
-    than 0.
-
-  - `list(type = "translation", translation = c(10, 20))`: offsets.
-
-  - `list(type = "affine", affine = rbind(c(0, -1, 100), c(1, 0, 0)))`:
-    a matrix with one row per axis and one column per axis plus one, for
-    the translation.
-
-  - `list(type = "sequence", transformations = list(<transformation>, ...))`:
-    transformations applied in order, that are not sequences.
+  The transformation, a named list with its `type` and its parameters
+  (see Details).
 
 - output:
 
@@ -52,13 +35,32 @@ ome_ct_add(x, transformation, output, input = NULL)
 
 ## Value
 
-`x`, with the transformation and the coordinate system added to its
-metadata.
+An object of `ome_zarr` (OME-Zarr) class.
 
 ## Details
 
-The transformation is added to the metadata of the object, which is
-returned. The file is not modified.
+The `transformation` is a named list with its `type` and its parameters.
+Scale, translation and affine transformations keep the axes of the
+`input`. Their parameters follow the order of these axes (see
+[`ome_cs_info()`](https://huber-group-embl.github.io/romeo/reference/ome_cs_info.md)).
+They can also be given for the space axes only: the other axes (e.g.
+channels) are then not transformed, they get a scale of 1, a translation
+of 0 and the identity in an affine matrix.
+
+The supported types are:
+
+- `list(type = "scale", scale = c(0.5, 0.5))`: scale factors, greater
+  than 0.
+
+- `list(type = "translation", translation = c(10, 20))`: offsets.
+
+- `list(type = "affine", affine = rbind(c(0, -1, 100), c(1, 0, 0)))`: a
+  matrix with one row per axis and one column per axis plus one, for the
+  translation (for the space axes only: one row per space axis and one
+  column per space axis plus one).
+
+- `list(type = "sequence", transformations = list(<transformation>, ...))`:
+  transformations applied in order, that are not sequences.
 
 ## Examples
 

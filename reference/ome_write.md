@@ -91,8 +91,7 @@ ome_write(
 
 ## Value
 
-An object of `ome_zarr` (OME-Zarr) class representing an image or label
-pyramid.
+An object of `ome_zarr` (OME-Zarr) class.
 
 ## Examples
 
@@ -119,5 +118,5 @@ ome_nuc_th <- ome_write(nuc_th,
                         storage_options = list(chunk_dim = c(64,64)),
                         label_name = "nuclei_segmentation",
                         type = "label")
-#> An image pyramid was found at '/tmp/Rtmp21JqiC/file19eb666dbe75.ome.zarr', writing labels to 'labels/nuclei_segmentation'
+#> An image pyramid was found at '/tmp/RtmpXd8XQA/file1acf64cf9bc2.ome.zarr', writing labels to 'labels/nuclei_segmentation'
 ```

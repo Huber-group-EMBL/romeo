@@ -12,7 +12,7 @@ extract_levels(x, levels)
 
 - x:
 
-  An `ome-zarr` object.
+  An object of `ome_zarr` (OME-Zarr) class.
 
 - levels:
 

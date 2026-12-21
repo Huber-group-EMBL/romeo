@@ -15,7 +15,7 @@ x[...]
 
 - x:
 
-  An `ome-zarr` object.
+  An object of `ome_zarr` (OME-Zarr) class.
 
 - ...:
 
@@ -23,8 +23,7 @@ x[...]
 
 ## Value
 
-A subset of an object of `ome_zarr` (OME-Zarr) class representing an
-image or label pyramid.
+An object of `ome_zarr` (OME-Zarr) class.
 
 ## Details
 

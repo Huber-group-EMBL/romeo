@@ -13,7 +13,7 @@ plot(x, level = 1, ...)
 
 - x:
 
-  An `ome_zarr` object.
+  An object of `ome_zarr` (OME-Zarr) class.
 
 - level:
 

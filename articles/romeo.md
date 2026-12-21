@@ -49,8 +49,8 @@ formats](https://zarr-specs.readthedocs.io/en/latest/specs.html)
 (Versions 2 or 3). Currently,
 *[romeo](https://bioconductor.org/packages/3.25/romeo)* provides
 utilities for manipulating OME-Zarr datasets using NGFF versions 0.4,
-0.5 and 0.6, as well as limited support for the transitional version
-0.5-dev-spatialdata. The current released version of the OME-Zarr
+0.5 and 0.6, as well as limited support for the images and labels of
+SpatialData objects. The current released version of the OME-Zarr
 specification is 0.6. See
 <https://ngff.openmicroscopy.org/specifications> for more information.
 
@@ -260,6 +260,29 @@ plot(x[1:2, 1:50, 1:50])
 
 ![](romeo_files/figure-html/read_remote_slice-1.png)
 
+## Reading from SpatialData objects
+
+[SpatialData](https://spatialdata.scverse.org) is a Zarr-based data
+format and framework for spatial omics. A SpatialData object stores
+images and labels as well as points, shapes and tables.
+
+Images and labels follow an OME-NGFF-like specification, so they are
+read with
+[`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md)
+as any other OME-Zarr file. Their coordinate systems and transformations
+are described in
+[`vignette("coordinate-systems", package = "romeo")`](https://huber-group-embl.github.io/romeo/articles/coordinate-systems.md).
+
+Here, we use an example dataset from the `biocpkg("spatialdataR)`
+package.
+
+``` r
+
+blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
+x <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
+plot(x)
+```
+
 ## Writing OME-Zarr files
 
 ### Images
@@ -420,7 +443,7 @@ ome_nuc_th <- ome_write(
 )
 ```
 
-    ## An image pyramid was found at '/tmp/Rtmpypa4Sa/file1b9072b9fd13.ome.zarr', writing labels to 'labels/blobs'
+    ## An image pyramid was found at '/tmp/RtmpQ7OPRD/file1c752cce44d6.ome.zarr', writing labels to 'labels/blobs'
 
 We can now visualize both the image and its corresponding labels side by
 side.
@@ -467,7 +490,7 @@ ome_nuc_th <- ome_write(
 
 ### Session info
 
-    ## R Under development (unstable) (2026-12-18 r91114)
+    ## R Under development (unstable) (2026-12-19 r91121)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 

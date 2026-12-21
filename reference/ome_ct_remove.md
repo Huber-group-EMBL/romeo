@@ -1,41 +1,39 @@
 # Remove a coordinate transformation from an OME-Zarr object
 
-Removes the transformation to a coordinate system, together with this
-coordinate system. Coordinate transformations are only part of the
-metadata from OME-NGFF 0.6 onwards.
+Removes the transformation to a coordinate system (the `output`), from
+any coordinate system or only from the `input`. The coordinate system is
+removed with its last transformation. Coordinate transformations are
+only part of the metadata from OME-NGFF 0.6 onwards, and of spatialdata
+label and image elements.
 
 ## Usage
 
 ``` r
-ome_ct_remove(x, output)
+ome_ct_remove(x, output, input = NULL)
 ```
 
 ## Arguments
 
 - x:
 
-  An `ome_zarr` object, as returned by
-  [`ome_read()`](https://huber-group-embl.github.io/romeo/reference/ome_read.md).
+  An object of `ome_zarr` (OME-Zarr) class.
 
 - output:
 
   Name of the coordinate system the transformation maps to, as listed by
   [`ome_ct_info()`](https://huber-group-embl.github.io/romeo/reference/ome_ct_info.md).
 
+- input:
+
+  Name of the coordinate system the transformation maps from, as listed
+  by
+  [`ome_ct_info()`](https://huber-group-embl.github.io/romeo/reference/ome_ct_info.md).
+  By default, the transformations to `output` from any coordinate system
+  are removed.
+
 ## Value
 
-`x`, with the transformation and the coordinate system removed from its
-metadata.
-
-## Details
-
-The transformation is removed from the metadata of the object, which is
-returned. The file is not modified.
-
-The intrinsic coordinate system cannot be removed, nor can a coordinate
-system that is the input of another transformation (remove these first).
-Transformations to the coordinate system of another group, e.g. the link
-to a label, cannot be removed either.
+An object of `ome_zarr` (OME-Zarr) class.
 
 ## Examples
 

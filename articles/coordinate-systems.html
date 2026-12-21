@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Coordinate systems and transformations in `romeo` • romeo</title>
+<title>Coordinate systems and transformations • romeo</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Coordinate systems and transformations in `romeo`">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Coordinate systems and transformations">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -33,7 +33,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/coordinate-systems.html">Coordinate systems and transformations in `romeo`</a></li>
+<li><a class="dropdown-item" href="../articles/coordinate-systems.html">Coordinate systems and transformations</a></li>
   </ul>
 </li>
       </ul>
@@ -55,7 +55,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Coordinate systems and transformations in `romeo`</h1>
+      <h1>Coordinate systems and transformations</h1>
                         <h4 data-toc-skip class="author">Hugo
 Gruson</h4>
             <address class="author_afil">
@@ -68,7 +68,7 @@ Manukyan</h4>
       MDC-BIMSB<br><a class="author_email" href="mailto:#"></a><a href="mailto:artur-man@hotmail.com" class="email">artur-man@hotmail.com</a>
       </address>
                   
-            <h4 data-toc-skip class="date">20 December 2026</h4>
+            <h4 data-toc-skip class="date">21 December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/Huber-group-EMBL/romeo/blob/main/vignettes/coordinate-systems.rmd" class="external-link"><code>vignettes/coordinate-systems.rmd</code></a></small>
       <div class="d-none name"><code>coordinate-systems.rmd</code></div>
@@ -223,12 +223,36 @@ coordinate system that is the input of another transformation.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="working-with-spatialdata">Working with SpatialData<a class="anchor" aria-label="anchor" href="#working-with-spatialdata"></a>
+</h2>
+<p>Specification of SpatialData image and label elements also allow
+coordinate transformations similar to OME-NGFF spec v0.6. Thus,
+<code>romeo</code> can be used to interface with their metadata as
+well.</p>
+<p>Here, we use an example dataset from the
+<code>biocpkg("spatialdataR)</code> package.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">blobs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"blobs.zarr"</span>, package <span class="op">=</span> <span class="st">"spatialdataR"</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_read.html">ome_read</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">blobs</span>, <span class="st">"images"</span>, <span class="st">"blobs_multiscale_image"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_cs_info.html">ome_cs_info</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
+<p>We can also add and remove transformations from SpatialData
+elements.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_ct_add.html">ome_ct_add</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>,</span>
+<span>                transformation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"scale"</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                output <span class="op">=</span> <span class="st">"scale"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ome_ct_remove.html">ome_ct_remove</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"scale"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ome_ct_info.html">ome_ct_info</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="appendix">Appendix<a class="anchor" aria-label="anchor" href="#appendix"></a>
 </h2>
 <div class="section level3">
 <h3 class="unnumbered" id="session-info">Session info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h3>
-<pre><code><span><span class="co">## R Under development (unstable) (2026-12-18 r91114)</span></span>
+<pre><code><span><span class="co">## R Under development (unstable) (2026-12-19 r91121)</span></span>
 <span><span class="co">## Platform: x86_64-pc-linux-gnu</span></span>
 <span><span class="co">## Running under: Ubuntu 26.04.1 LTS</span></span>
 <span><span class="co">## </span></span>

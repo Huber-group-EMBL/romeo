@@ -9,7 +9,7 @@
 - [`ome_write()`](https://huber-group-embl.github.io/romeo/reference/ome_write.md)
   : Write a multiscale OME-Zarr file
 
-### Coordinate systems and transformations
+## Coordinate systems and transformations
 
 - [`ome_cs_info()`](https://huber-group-embl.github.io/romeo/reference/ome_cs_info.md)
   : List the coordinate systems of an OME-Zarr object

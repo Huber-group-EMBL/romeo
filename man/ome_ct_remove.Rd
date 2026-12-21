@@ -19,7 +19,7 @@ its metadata.
 \description{
 Removes the transformation to a coordinate system, together with this
 coordinate system. Coordinate transformations are only part of the metadata
-from OME-NGFF 0.6 onwards.
+from OME-NGFF 0.6 onwards, and of spatialdata label and image elements.
 }
 \details{
 The transformation is removed from the metadata of the object, which is

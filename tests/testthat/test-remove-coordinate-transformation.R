@@ -9,22 +9,58 @@ test_that("removing transformations requires OME-NGFF 0.6", {
   }
 })
 
-# TODO: update when the coordinate transformations of spatialdata elements
-# (0.5-dev-spatialdata) are supported
-test_that("transformations of spatialdata elements cannot be removed yet", {
+test_that("a transformation of a spatialdata element is removed", {
   skip_if_not_installed("spatialdataR")
 
   blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
-  elements <- c(
-    file.path(blobs, "images", "blobs_multiscale_image"),
-    file.path(blobs, "labels", "blobs_multiscale_labels")
+  x <- ome_read(file.path(blobs, "labels", "blobs_labels"))
+
+  y <- ome_ct_remove(x, "scale")
+  expect_identical(
+    ome_ct_info(y)$type,
+    c("identity", "translation", "affine", "sequence")
   )
-  for (element in elements) {
-    expect_error(
-      ome_ct_remove(ome_read(element), "scale"),
-      "require OME-NGFF 0.6, found version 0.5-dev-spatialdata"
-    )
-  }
+  expect_identical(
+    ome_cs_info(y)$name,
+    c("yx", "global", "translation", "affine", "sequence")
+  )
+  expect_identical(nrow(ome_ct_info(x)), 5L)
+
+  # the coordinate systems are not listed in the metadata
+  multiscale <- .get_scales(attr(y, "metadata"), "0.5-dev-spatialdata")
+  expect_null(multiscale$coordinateSystems)
+
+  # adding and removing a transformation restores the metadata
+  z <- ome_ct_add(x, list(type = "scale", scale = c(2, 2)), output = "new")
+  expect_equal(attr(ome_ct_remove(z, "new"), "metadata"), attr(x, "metadata"))
+
+  # the intrinsic coordinate system, and a coordinate system that is the input
+  # of a transformation, cannot be removed
+  expect_error(
+    ome_ct_remove(x, "yx"),
+    "intrinsic coordinate system 'yx' cannot be removed"
+  )
+  expect_error(
+    ome_ct_remove(x, "nope"),
+    "no transformation to the coordinate system 'nope'"
+  )
+  z <- ome_ct_add(
+    x,
+    list(type = "translation", translation = c(1, 1)),
+    output = "moved",
+    input = "global"
+  )
+  expect_error(
+    ome_ct_remove(z, "global"),
+    "'global' is the input of the transformation\\(s\\) to: moved"
+  )
+
+  # the field of the transformations is dropped when it is empty
+  image <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
+  image <- ome_ct_remove(image, "global")
+  multiscale <- .get_scales(attr(image, "metadata"), "0.5-dev-spatialdata")
+  expect_false("coordinateTransformations" %in% names(multiscale))
+  expect_identical(nrow(ome_ct_info(image)), 0L)
 })
 
 test_that("the input is an ome_zarr object with metadata", {

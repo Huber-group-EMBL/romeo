@@ -148,8 +148,17 @@ Here, we use an example dataset from the `biocpkg("spatialdataR)` package.
 
 ```{r list_spatialdata, eval = requireNamespace("spatialdataR", quietly = TRUE)}
 blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
-ome_cs_info(ome_read(file.path(blobs, "images", "blobs_multiscale_image")))
-ome_ct_info(ome_read(file.path(blobs, "images", "blobs_multiscale_image")))
+x <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
+ome_cs_info(x)
+ome_ct_info(x)
+```
+
+We can also add and remove transformations from SpatialData elements. 
+
+```{r addrm_spatialdata, eval = requireNamespace("spatialdataR", quietly = TRUE)}
+x <- ome_ct_add(x = x,
+                transformation = list(type = "scale", scale = c(2, 2)),
+                output = "scale")
 ```
 
 # Appendix

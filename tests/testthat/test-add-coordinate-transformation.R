@@ -194,26 +194,79 @@ test_that("adding transformations requires OME-NGFF 0.6", {
   }
 })
 
-# TODO: update when the coordinate transformations of spatialdata elements
-# (0.5-dev-spatialdata) are supported
-test_that("transformations of spatialdata elements cannot be added yet", {
+test_that("a transformation is added to a spatialdata element", {
   skip_if_not_installed("spatialdataR")
 
   blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
-  elements <- c(
-    file.path(blobs, "images", "blobs_multiscale_image"),
-    file.path(blobs, "labels", "blobs_multiscale_labels")
+  x <- ome_read(file.path(blobs, "labels", "blobs_labels"))
+
+  # from the intrinsic coordinate system, by default
+  y <- ome_ct_add(
+    x,
+    list(type = "scale", scale = c(2, 2)),
+    output = "scaled"
   )
-  for (element in elements) {
-    expect_error(
-      ome_ct_add(
-        ome_read(element),
-        list(type = "scale", scale = c(1, 1)),
-        output = "scaled"
-      ),
-      "require OME-NGFF 0.6, found version 0.5-dev-spatialdata"
-    )
-  }
+  expect_added(y, "scale", "yx", "scaled")
+  expect_identical(nrow(ome_ct_info(x)), 5L)
+
+  # the coordinate systems are only in the transformations, with their axes
+  multiscale <- .get_scales(attr(y, "metadata"), "0.5-dev-spatialdata")
+  expect_null(multiscale$coordinateSystems)
+  added <- multiscale$coordinateTransformations[[6]]
+  expect_named(added$input, c("name", "axes"))
+  expect_named(added$output, c("name", "axes"))
+  expect_identical(added$output$name, "scaled")
+  expect_equal(unlist(added$scale), c(2, 2))
+
+  # from another coordinate system
+  y <- ome_ct_add(
+    y,
+    list(type = "translation", translation = c(1, 1)),
+    output = "moved",
+    input = "global"
+  )
+  expect_added(y, "translation", "global", "moved")
+
+  # the parameters are given for the space axes (y, x) of the image, or for
+  # all its axes (c, y, x)
+  image <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
+  scaled <- ome_ct_add(
+    image,
+    list(type = "scale", scale = c(2, 3)),
+    output = "scaled"
+  )
+  expect_added(scaled, "scale", "cyx", "scaled")
+  multiscale <- .get_scales(attr(scaled, "metadata"), "0.5-dev-spatialdata")
+  expect_equal(
+    unlist(multiscale$coordinateTransformations[[2]]$scale),
+    c(1, 2, 3)
+  )
+
+  scaled <- ome_ct_add(
+    image,
+    list(type = "scale", scale = c(1, 2, 3)),
+    output = "scaled"
+  )
+  multiscale <- .get_scales(attr(scaled, "metadata"), "0.5-dev-spatialdata")
+  expect_equal(
+    unlist(multiscale$coordinateTransformations[[2]]$scale),
+    c(1, 2, 3)
+  )
+
+  # existing coordinate systems cannot be the output
+  expect_error(
+    ome_ct_add(x, list(type = "scale", scale = c(2, 2)), output = "global"),
+    "output coordinate system 'global' already exists"
+  )
+  expect_error(
+    ome_ct_add(
+      x,
+      list(type = "scale", scale = c(2, 2)),
+      output = "scaled",
+      input = "nope"
+    ),
+    "input coordinate system 'nope' does not exist"
+  )
 })
 
 test_that("the input is an ome_zarr object with metadata", {
@@ -365,20 +418,33 @@ test_that("the intrinsic coordinate system is the default input", {
 test_that("the parameters follow the axes of the input", {
   x <- ome_read(generate_image_v06())
 
-  expect_error(
-    ome_ct_add(
-      x,
-      list(type = "scale", scale = c(2, 2)),
-      output = "aligned"
-    ),
-    "'scale' must have 3 value\\(s\\), one per axis of 'intrinsic' \\(x, y, c\\)"
-  )
-  x <- ome_ct_add(
+  # one value per axis (x, y, c) ...
+  y <- ome_ct_add(
     x,
-    list(type = "translation", translation = c(10, 20, 0)),
+    list(type = "translation", translation = c(10, 20, 5)),
     output = "moved"
   )
-  expect_equal(unlist(last_transformation(x)$translation), c(10, 20, 0))
+  expect_equal(unlist(last_transformation(y)$translation), c(10, 20, 5))
+
+  # ... or per space axis (x, y), the channels are not transformed
+  y <- ome_ct_add(
+    x,
+    list(type = "translation", translation = c(10, 20)),
+    output = "moved"
+  )
+  expect_equal(unlist(last_transformation(y)$translation), c(10, 20, 0))
+
+  y <- ome_ct_add(
+    x,
+    list(type = "scale", scale = c(2, 4)),
+    output = "aligned"
+  )
+  expect_equal(unlist(last_transformation(y)$scale), c(2, 4, 1))
+
+  expect_error(
+    ome_ct_add(x, list(type = "scale", scale = 2), output = "aligned"),
+    "'scale' must have 3 value\\(s\\), .*, or 2 for the space axes \\(x, y\\)"
+  )
 })
 
 # .make_transformation ####
@@ -442,6 +508,92 @@ test_that("transformations are serialized for the axes of the input", {
     c("scale", "translation")
   )
   expect_identical(unlist(x$transformations[[2]]$translation), c(10, 20))
+})
+
+test_that("the parameters can be given for the space axes only", {
+  # a coordinate system with a channel between the space axes
+  input <- list(
+    name = "ycx",
+    axes = list(
+      list(name = "y", type = "space"),
+      list(name = "c", type = "channel"),
+      list(name = "x", type = "space")
+    )
+  )
+  output <- input
+  output$name <- "out"
+
+  # the other axes are not transformed: 1 for a scale, 0 for a translation
+  x <- .make_transformation(
+    list(type = "scale", scale = c(2, 3)),
+    input,
+    output
+  )
+  expect_identical(unlist(x$scale), c(2, 1, 3))
+  x <- .make_transformation(
+    list(type = "translation", translation = c(5, 6)),
+    input,
+    output
+  )
+  expect_identical(unlist(x$translation), c(5, 0, 6))
+
+  # one value per axis is still accepted
+  x <- .make_transformation(
+    list(type = "scale", scale = c(2, 4, 3)),
+    input,
+    output
+  )
+  expect_identical(unlist(x$scale), c(2, 4, 3))
+
+  # the identity in the rows and columns of the other axes
+  x <- .make_transformation(
+    list(type = "affine", affine = rbind(c(0, -1, 100), c(1, 0, 0))),
+    input,
+    output
+  )
+  expect_identical(
+    do.call(rbind, lapply(x$affine, unlist)),
+    rbind(c(0, 0, -1, 100), c(0, 1, 0, 0), c(1, 0, 0, 0))
+  )
+
+  # in a sequence, each transformation is completed
+  x <- .make_transformation(
+    list(
+      type = "sequence",
+      transformations = list(
+        list(type = "scale", scale = c(2, 3)),
+        list(type = "translation", translation = c(5, 6))
+      )
+    ),
+    input,
+    output
+  )
+  expect_identical(unlist(x$transformations[[1]]$scale), c(2, 1, 3))
+  expect_identical(unlist(x$transformations[[2]]$translation), c(5, 0, 6))
+
+  # other numbers of values are errors, and say what is expected
+  expect_error(
+    .make_transformation(list(type = "scale", scale = 2), input, output),
+    "must have 3 value\\(s\\), .*, or 2 for the space axes \\(y, x\\), got 1"
+  )
+  expect_error(
+    .make_transformation(
+      list(type = "affine", affine = diag(3)),
+      input,
+      output
+    ),
+    "'affine' must be a 3 x 4 matrix .*, or a 2 x 3 matrix for the space axes"
+  )
+
+  # without space axes, a value per axis is required
+  input$axes <- lapply(input$axes, function(axis) {
+    axis$type <- "channel"
+    axis
+  })
+  expect_error(
+    .make_transformation(list(type = "scale", scale = 2), input, input),
+    "must have 3 value\\(s\\), one per axis of 'ycx' \\(y, c, x\\), got 1"
+  )
 })
 
 test_that("the dimensionality is read from the coordinate systems", {

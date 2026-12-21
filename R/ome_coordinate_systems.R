@@ -1,10 +1,10 @@
 #' List the coordinate systems of an OME-Zarr object
 #'
 #' Coordinate systems are named sets of axes. They are only part of the
-#' metadata from OME-NGFF 0.6 onwards, and of spatialdata elements
-#' (`0.5-dev-spatialdata`). The latter do not list their coordinate systems,
-#' these are the inputs and outputs of their coordinate transformations. Their
-#' intrinsic coordinate system is named after its axes (e.g. `yx`).
+#' metadata from OME-NGFF 0.6 onwards, and of spatialdata label and image
+#' elements. The latter do not list their coordinate systems, these are the
+#' inputs and outputs of their coordinate transformations. Their intrinsic
+#' coordinate system is named after its axes (e.g. `yx`).
 #'
 #' @param x An `ome_zarr` object, as returned by [ome_read()]. Its coordinate
 #' systems are parsed from its metadata, the file is not read.
@@ -24,18 +24,8 @@
 #' x <- ome_read(td)
 #' ome_cs_info(x)
 ome_cs_info <- function(x) {
-  metadata <- .get_object_metadata(x)
-  ome_version <- .get_version(metadata) %||% "unknown"
-
-  if (identical(ome_version, "0.5-dev-spatialdata")) {
-    multiscale <- .get_scales(metadata, ome_version)
-    coordinate_systems <- .get_cs_spatialdata(multiscale)
-    intrinsic <- coordinate_systems[[1]]$name
-  } else {
-    multiscale <- .parse_multiscale_metadata(metadata)
-    coordinate_systems <- multiscale$coordinateSystems
-    intrinsic <- .get_intrinsic_name(multiscale)
-  }
+  parsed <- .parse_coordinate_metadata(.get_object_metadata(x))
+  coordinate_systems <- parsed$systems
 
   name <- vapply(coordinate_systems, function(cs) cs$name, character(1))
   axes <- vapply(
@@ -49,7 +39,7 @@ ome_cs_info <- function(x) {
   data.frame(
     name = name,
     axes = axes,
-    intrinsic = name == intrinsic
+    intrinsic = name == parsed$intrinsic
   )
 }
 

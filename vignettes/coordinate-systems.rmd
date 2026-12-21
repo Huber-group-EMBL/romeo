@@ -159,6 +159,9 @@ We can also add and remove transformations from SpatialData elements.
 x <- ome_ct_add(x = x,
                 transformation = list(type = "scale", scale = c(2, 2)),
                 output = "scale")
+ome_ct_info(x)
+x <- ome_ct_remove(x, "scale")
+ome_ct_info(x)
 ```
 
 # Appendix

@@ -219,7 +219,7 @@ ome_ct_info(x)
 
 ### Session info
 
-    ## R Under development (unstable) (2026-12-19 r91121)
+    ## R Under development (unstable) (2026-12-21 r91136)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -248,7 +248,7 @@ ome_ct_info(x)
     ##  [7] bitops_1.1-0          generics_0.1.4        stats4_4.7.0         
     ## [10] curl_8.3.0            paws.common_0.9.0     R.oo_1.27.1          
     ## [13] Matrix_1.7-8          EBImage_4.57.0        desc_1.4.3           
-    ## [16] S4Vectors_0.53.1      lifecycle_1.0.5       compiler_4.7.0       
+    ## [16] S4Vectors_0.53.2      lifecycle_1.0.5       compiler_4.7.0       
     ## [19] textshaping_1.1.0     tiff_0.1-12           htmltools_0.5.9      
     ## [22] sass_0.5.0            RCurl_1.98-1.20       yaml_2.3.12          
     ## [25] pkgdown_2.2.1         crayon_1.5.3          jquerylib_0.1.4      
@@ -256,13 +256,13 @@ ome_ct_info(x)
     ## [31] DelayedArray_0.41.1   jsonvalidate_1.5.0    abind_1.4-8          
     ## [34] locfit_1.5-9.12       digest_0.6.39         paws.storage_0.11.0  
     ## [37] bookdown_0.48         fastmap_1.2.0         grid_4.7.0           
-    ## [40] cli_3.6.6             SparseArray_1.15.0    Rarr_2.3.18          
+    ## [40] cli_3.6.6             SparseArray_1.15.0    Rarr_2.3.19          
     ## [43] magrittr_2.0.5        S4Arrays_1.15.5       withr_3.0.3          
-    ## [46] rmarkdown_2.32        XVector_0.55.0        matrixStats_1.6.0    
+    ## [46] rmarkdown_2.33        XVector_0.55.0        matrixStats_1.6.0    
     ## [49] fftwtools_0.9-11      jpeg_0.1-12           otel_0.3.0           
     ## [52] ragg_1.6.0            png_0.1-9             R.methodsS3_1.8.2    
     ## [55] evaluate_1.0.5        knitr_1.52            IRanges_2.49.0       
     ## [58] V8_8.3.0              rlang_1.3.0           Rcpp_1.1.2           
-    ## [61] glue_1.8.1            ZarrArray_1.3.1       BiocManager_1.30.28  
-    ## [64] BiocGenerics_0.61.1   jsonlite_2.0.0        R6_2.6.1             
+    ## [61] glue_1.8.1            ZarrArray_1.3.2       BiocManager_1.30.28  
+    ## [64] BiocGenerics_0.61.1   jsonlite_2.1.0        R6_2.6.1             
     ## [67] MatrixGenerics_1.27.0 systemfonts_1.3.6     fs_2.1.0

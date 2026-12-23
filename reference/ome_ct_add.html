@@ -85,19 +85,24 @@ are transformed to (see <code><a href="ome_cs_info.html">ome_cs_info()</a></code
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The <code>transformation</code> is a named list with its <code>type</code> and its parameters.
-Scale, translation and affine transformations keep the axes of the <code>input</code>.
-Their parameters follow the order of these axes (see <code><a href="ome_cs_info.html">ome_cs_info()</a></code>). They
-can also be given for the space axes only: the other axes (e.g. channels) are
-then not transformed, they get a scale of 1, a translation of 0 and the
-identity in an affine matrix.</p>
-<p>The supported types are:</p><ul><li><p><code>list(type = "scale", scale = c(0.5, 0.5))</code>: scale factors, greater than 0.</p></li>
+Scale, translation and affine parameters follow the order of the
+<code>input</code> axes (see <code><a href="ome_cs_info.html">ome_cs_info()</a></code>). They can also be given for the space
+axes only: the other axes (e.g. channels) are then not transformed, they get
+a scale of 1, a translation of 0 and the identity in an affine matrix.
+If <code>mapAxis</code> transformation is performed, the axes of the <code>input</code> are
+reordered.</p>
+<p>The supported types are:</p><ul><li><p><code>list(type = "identity")</code>: no parameters, the coordinates are not changed.</p></li>
+<li><p><code>list(type = "mapAxis", mapAxis = c(1, 0))</code>: a permutation of the axes,
+the zero-based indices of the <code>input</code> axes in the order of the <code>output</code> axes
+(e.g. <code>input</code> axes y, x give <code>output</code> axes x, y).</p></li>
+<li><p><code>list(type = "scale", scale = c(0.5, 0.5))</code>: scale factors, greater than 0.</p></li>
 <li><p><code>list(type = "translation", translation = c(10, 20))</code>: offsets.</p></li>
 <li><p><code>list(type = "affine", affine = rbind(c(0, -1, 100), c(1, 0, 0)))</code>: a
 matrix with one row per axis and one column per axis plus one, for the
 translation (for the space axes only: one row per space axis and one column
 per space axis plus one).</p></li>
 <li><p><code>list(type = "sequence", transformations = list(&lt;transformation&gt;, ...))</code>:
-transformations applied in order, that are not sequences.</p></li>
+transformations applied in order, that are not sequences or mapAxis.</p></li>
 </ul></div>
 
     <div class="section level2">

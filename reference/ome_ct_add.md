@@ -40,14 +40,22 @@ An object of `ome_zarr` (OME-Zarr) class.
 ## Details
 
 The `transformation` is a named list with its `type` and its parameters.
-Scale, translation and affine transformations keep the axes of the
-`input`. Their parameters follow the order of these axes (see
+Scale, translation and affine parameters follow the order of the `input`
+axes (see
 [`ome_cs_info()`](https://huber-group-embl.github.io/romeo/reference/ome_cs_info.md)).
 They can also be given for the space axes only: the other axes (e.g.
 channels) are then not transformed, they get a scale of 1, a translation
-of 0 and the identity in an affine matrix.
+of 0 and the identity in an affine matrix. If `mapAxis` transformation
+is performed, the axes of the `input` are reordered.
 
 The supported types are:
+
+- `list(type = "identity")`: no parameters, the coordinates are not
+  changed.
+
+- `list(type = "mapAxis", mapAxis = c(1, 0))`: a permutation of the
+  axes, the zero-based indices of the `input` axes in the order of the
+  `output` axes (e.g. `input` axes y, x give `output` axes x, y).
 
 - `list(type = "scale", scale = c(0.5, 0.5))`: scale factors, greater
   than 0.
@@ -60,7 +68,7 @@ The supported types are:
   column per space axis plus one).
 
 - `list(type = "sequence", transformations = list(<transformation>, ...))`:
-  transformations applied in order, that are not sequences.
+  transformations applied in order, that are not sequences or mapAxis.
 
 ## Examples
 

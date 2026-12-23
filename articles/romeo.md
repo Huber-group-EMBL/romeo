@@ -443,7 +443,7 @@ ome_nuc_th <- ome_write(
 )
 ```
 
-    ## An image pyramid was found at '/tmp/RtmpQ7OPRD/file1c752cce44d6.ome.zarr', writing labels to 'labels/blobs'
+    ## An image pyramid was found at '/tmp/Rtmp1AqzAU/file21b84ad7fe70.ome.zarr', writing labels to 'labels/blobs'
 
 We can now visualize both the image and its corresponding labels side by
 side.
@@ -490,7 +490,7 @@ ome_nuc_th <- ome_write(
 
 ### Session info
 
-    ## R Under development (unstable) (2026-12-19 r91121)
+    ## R Under development (unstable) (2026-12-21 r91136)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -518,7 +518,7 @@ ome_nuc_th <- ome_write(
     ##  [4] htmlwidgets_1.6.4     lattice_0.23-1        tools_4.7.0          
     ##  [7] bitops_1.1-0          generics_0.1.4        stats4_4.7.0         
     ## [10] curl_8.3.0            paws.common_0.9.0     R.oo_1.27.1          
-    ## [13] Matrix_1.7-8          desc_1.4.3            S4Vectors_0.53.1     
+    ## [13] Matrix_1.7-8          desc_1.4.3            S4Vectors_0.53.2     
     ## [16] lifecycle_1.0.5       compiler_4.7.0        textshaping_1.1.0    
     ## [19] tiff_0.1-12           htmltools_0.5.9       sass_0.5.0           
     ## [22] RCurl_1.98-1.20       yaml_2.3.12           pkgdown_2.2.1        
@@ -527,13 +527,13 @@ ome_nuc_th <- ome_write(
     ## [31] jsonvalidate_1.5.0    abind_1.4-8           locfit_1.5-9.12      
     ## [34] digest_0.6.39         paws.storage_0.11.0   bookdown_0.48        
     ## [37] fastmap_1.2.0         grid_4.7.0            cli_3.6.6            
-    ## [40] SparseArray_1.15.0    Rarr_2.3.18           magrittr_2.0.5       
-    ## [43] S4Arrays_1.15.5       withr_3.0.3           rmarkdown_2.32       
+    ## [40] SparseArray_1.15.0    Rarr_2.3.19           magrittr_2.0.5       
+    ## [43] S4Arrays_1.15.5       withr_3.0.3           rmarkdown_2.33       
     ## [46] XVector_0.55.0        matrixStats_1.6.0     fftwtools_0.9-11     
     ## [49] jpeg_0.1-12           otel_0.3.0            ragg_1.6.0           
     ## [52] png_0.1-9             R.methodsS3_1.8.2     evaluate_1.0.5       
     ## [55] knitr_1.52            IRanges_2.49.0        V8_8.3.0             
     ## [58] rlang_1.3.0           Rcpp_1.1.2            glue_1.8.1           
-    ## [61] ZarrArray_1.3.1       BiocManager_1.30.28   BiocGenerics_0.61.1  
-    ## [64] jsonlite_2.0.0        R6_2.6.1              MatrixGenerics_1.27.0
+    ## [61] ZarrArray_1.3.2       BiocManager_1.30.28   BiocGenerics_0.61.1  
+    ## [64] jsonlite_2.1.0        R6_2.6.1              MatrixGenerics_1.27.0
     ## [67] systemfonts_1.3.6     fs_2.1.0

@@ -29,11 +29,12 @@ image elements.
 }
 \details{
 The \code{transformation} is a named list with its \code{type} and its parameters.
-The \code{output} coordinate system has the axes of the \code{input}, reordered by a
-\code{mapAxis}. Scale, translation and affine parameters follow the order of the
+Scale, translation and affine parameters follow the order of the
 \code{input} axes (see \code{\link[=ome_cs_info]{ome_cs_info()}}). They can also be given for the space
 axes only: the other axes (e.g. channels) are then not transformed, they get
 a scale of 1, a translation of 0 and the identity in an affine matrix.
+If \code{mapAxis} transformation is performed, the axes of the \code{input} are
+reordered.
 
 The supported types are:
 \itemize{

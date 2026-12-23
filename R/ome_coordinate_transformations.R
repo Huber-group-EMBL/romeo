@@ -106,11 +106,12 @@ ome_ct_info <- function(x) {
 #'
 #' @details
 #' The `transformation` is a named list with its `type` and its parameters.
-#' The `output` coordinate system has the axes of the `input`, reordered by a
-#' `mapAxis`. Scale, translation and affine parameters follow the order of the
+#' Scale, translation and affine parameters follow the order of the
 #' `input` axes (see [ome_cs_info()]). They can also be given for the space
 #' axes only: the other axes (e.g. channels) are then not transformed, they get
 #' a scale of 1, a translation of 0 and the identity in an affine matrix.
+#' If `mapAxis` transformation is performed, the axes of the `input` are 
+#' reordered. 
 #'
 #' The supported types are:
 #' * `list(type = "identity")`: no parameters, the coordinates are not changed.

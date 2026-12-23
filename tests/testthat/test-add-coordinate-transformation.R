@@ -95,6 +95,27 @@ test_that("a sequence is added", {
   expect_equal(unlist(members[[2]]$translation), c(1, 2))
 })
 
+test_that("an identity is added", {
+  x <- ome_read(local_example("0.6"))
+
+  x <- ome_ct_add(x, list(type = "identity"), output = "same")
+  expect_added(x, "identity", "physical", "same")
+  expect_named(last_transformation(x), c("type", "input", "output"))
+})
+
+test_that("a mapAxis is added, the output has the reordered axes", {
+  x <- ome_read(generate_image_v06())
+
+  x <- ome_ct_add(
+    x,
+    list(type = "mapAxis", mapAxis = c(1, 0, 2)),
+    output = "yxc"
+  )
+  expect_identical(ome_ct_info(x)$type, "mapAxis")
+  expect_identical(unlist(last_transformation(x)$mapAxis), c(1L, 0L, 2L))
+  expect_identical(ome_cs_info(x)$axes, c("x,y,c", "y,x,c"))
+})
+
 test_that("a sequence of a single transformation is added", {
   x <- ome_read(local_example("0.6"))
   sequence <- list(
@@ -684,6 +705,17 @@ test_that("invalid transformations are errors", {
     list(
       list(type = "scale", scale = c(1, 1), input = list(name = "a")),
       "unexpected field\\(s\\) for a scale: 'input'"
+    ),
+    list(list(type = "identity", scale = c(1, 1)), "Only 'type' is allowed"),
+    list(list(type = "mapAxis"), "'mapAxis' is missing"),
+    list(list(type = "mapAxis", mapAxis = c(1, 2)), "permutation of 0, 1"),
+    list(list(type = "mapAxis", mapAxis = c(0, 0)), "permutation of 0, 1"),
+    list(
+      list(
+        type = "sequence",
+        transformations = list(list(type = "mapAxis", mapAxis = c(1, 0)))
+      ),
+      "a sequence cannot contain a mapAxis"
     ),
     list(list(type = "scale", scale = c(1, 1, 1)), "must have 2 value\\(s\\)"),
     list(list(type = "scale", scale = c(1, 0)), "greater than 0"),

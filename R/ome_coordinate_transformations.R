@@ -106,13 +106,17 @@ ome_ct_info <- function(x) {
 #'
 #' @details
 #' The `transformation` is a named list with its `type` and its parameters.
-#' Scale, translation and affine transformations keep the axes of the `input`.
-#' Their parameters follow the order of these axes (see [ome_cs_info()]). They
-#' can also be given for the space axes only: the other axes (e.g. channels) are
-#' then not transformed, they get a scale of 1, a translation of 0 and the
-#' identity in an affine matrix.
+#' The `output` coordinate system has the axes of the `input`, reordered by a
+#' `mapAxis`. Scale, translation and affine parameters follow the order of the
+#' `input` axes (see [ome_cs_info()]). They can also be given for the space
+#' axes only: the other axes (e.g. channels) are then not transformed, they get
+#' a scale of 1, a translation of 0 and the identity in an affine matrix.
 #'
 #' The supported types are:
+#' * `list(type = "identity")`: no parameters, the coordinates are not changed.
+#' * `list(type = "mapAxis", mapAxis = c(1, 0))`: a permutation of the axes,
+#' the zero-based indices of the `input` axes in the order of the `output` axes
+#' (e.g. `input` axes y, x give `output` axes x, y).
 #' * `list(type = "scale", scale = c(0.5, 0.5))`: scale factors, greater than 0.
 #' * `list(type = "translation", translation = c(10, 20))`: offsets.
 #' * `list(type = "affine", affine = rbind(c(0, -1, 100), c(1, 0, 0)))`: a
@@ -120,7 +124,7 @@ ome_ct_info <- function(x) {
 #' translation (for the space axes only: one row per space axis and one column
 #' per space axis plus one).
 #' * `list(type = "sequence", transformations = list(<transformation>, ...))`:
-#' transformations applied in order, that are not sequences.
+#' transformations applied in order, that are not sequences or mapAxis.
 #'
 #' @export
 #'
@@ -170,6 +174,11 @@ ome_ct_add <- function(
 
   # transformation
   ct <- .make_transformation(transformation, input_cs, output_cs)
+
+  # a mapAxis reorders the axes
+  if (identical(ct$type, "mapAxis")) {
+    output_cs$axes <- input_cs$axes[unlist(ct$mapAxis) + 1L]
+  }
 
   if (is_spatialdata) {
     ct$input <- input_cs
@@ -319,7 +328,14 @@ ome_ct_remove <- function(x, output, input = NULL) {
 }
 
 # Coordinate transformations that can be added to an OME-Zarr file.
-.SUPPORTED_TRANSFORMATIONS <- c("scale", "translation", "affine", "sequence")
+.SUPPORTED_TRANSFORMATIONS <- c(
+  "identity",
+  "mapAxis",
+  "scale",
+  "translation",
+  "affine",
+  "sequence"
+)
 
 #' @keywords internal
 .make_transformation <- function(
@@ -347,8 +363,9 @@ ome_ct_remove <- function(x, output, input = NULL) {
       toString(.SUPPORTED_TRANSFORMATIONS)
     )
   }
-  if (nested && type == "sequence") {
-    .stop_transformation(where, "a sequence cannot contain a sequence")
+  # a mapAxis in a sequence would reorder the axes of the next transformations
+  if (nested && type %in% c("sequence", "mapAxis")) {
+    .stop_transformation(where, "a sequence cannot contain a ", type)
   }
 
   # dimensionality: both coordinate systems have the same number of axes
@@ -369,8 +386,9 @@ ome_ct_remove <- function(x, output, input = NULL) {
     )
   }
 
-  # fields: the parameters are named as the type (except for a sequence)
-  field <- if (type == "sequence") "transformations" else type
+  # fields: the parameters are named as the type (except for a sequence), an
+  # identity has none
+  field <- switch(type, identity = NULL, sequence = "transformations", type)
   unexpected <- setdiff(names(spec), c("type", field))
   if (length(unexpected)) {
     .stop_transformation(
@@ -379,10 +397,19 @@ ome_ct_remove <- function(x, output, input = NULL) {
       type,
       ": ",
       toString(paste0("'", unexpected, "'")),
-      ". Only 'type' and '",
-      field,
-      "' are allowed"
+      if (is.null(field)) {
+        ". Only 'type' is allowed"
+      } else {
+        paste0(". Only 'type' and '", field, "' are allowed")
+      }
     )
+  }
+  if (is.null(field)) {
+    return(list(
+      type = type,
+      input = list(name = input$name),
+      output = list(name = output$name)
+    ))
   }
   value <- spec[[field]]
   if (is.null(value)) {
@@ -391,6 +418,7 @@ ome_ct_remove <- function(x, output, input = NULL) {
 
   parameters <- switch(
     type,
+    mapAxis = .make_axis_map(value, input, where),
     scale = .make_numeric_vector(
       value,
       input,
@@ -497,6 +525,30 @@ ome_ct_remove <- function(x, output, input = NULL) {
     x <- values
   }
   as.list(as.numeric(x))
+}
+
+# a permutation of the zero-based indices of the input axes
+#' @keywords internal
+.make_axis_map <- function(x, input, where) {
+  indices <- seq_along(.get_axis_names(input)) - 1L
+  if (
+    !is.numeric(x) ||
+      !is.null(dim(x)) ||
+      length(x) != length(indices) ||
+      !setequal(x, indices)
+  ) {
+    .stop_transformation(
+      where,
+      "'mapAxis' must be a permutation of ",
+      toString(indices),
+      ", the zero-based indices of the axes of '",
+      input$name,
+      "' (",
+      toString(.get_axis_names(input)),
+      ")"
+    )
+  }
+  as.list(as.integer(x))
 }
 
 #' @keywords internal

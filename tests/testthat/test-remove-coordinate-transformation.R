@@ -92,6 +92,10 @@ test_that("adding and removing a transformation restores the metadata", {
         list(type = "scale", scale = c(0.5, 0.5)),
         list(type = "translation", translation = c(1, 2))
       )
+    ),
+    displacements = list(
+      type = "displacements",
+      path = array(0, dim = c(2, 3, 3))
     )
   )
 

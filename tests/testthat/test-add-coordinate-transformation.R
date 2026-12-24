@@ -116,6 +116,25 @@ test_that("a mapAxis is added, the output has the reordered axes", {
   expect_identical(ome_cs_info(x)$axes, c("x,y,c", "y,x,c"))
 })
 
+test_that("a displacement field is added", {
+  x <- ome_read(local_example("0.6"))
+  field <- array(0.5, dim = c(2, 5, 4))
+
+  x <- ome_ct_add(
+    x,
+    list(type = "displacements", path = field),
+    output = "aligned"
+  )
+  expect_added(x, "displacements", "physical", "aligned")
+
+  # the field is kept in the transformation, until it is written
+  expect_named(
+    last_transformation(x),
+    c("type", "path", "input", "output")
+  )
+  expect_identical(last_transformation(x)$path, field)
+})
+
 test_that("a sequence of a single transformation is added", {
   x <- ome_read(local_example("0.6"))
   sequence <- list(
@@ -688,6 +707,7 @@ test_that("invalid transformations are errors", {
   input <- make_cs("physical", c("y", "x"))
   output <- make_cs("scaled", c("y", "x"))
   scale <- list(type = "scale", scale = c(1, 1))
+  field <- array(0, dim = c(2, 3, 3))
 
   invalid <- list(
     list(1:2, "must be a named list with a 'type'"),
@@ -716,6 +736,37 @@ test_that("invalid transformations are errors", {
         transformations = list(list(type = "mapAxis", mapAxis = c(1, 0)))
       ),
       "a sequence cannot contain a mapAxis"
+    ),
+    list(
+      list(type = "displacements", path = matrix(0, 2, 2)),
+      "must be a numeric array with 3 dimensions"
+    ),
+    list(
+      list(type = "displacements", path = field[c(1, 1, 1), , ]),
+      "must have 2 displacement components along dimension 1, got 3"
+    ),
+    list(
+      list(type = "displacements", path = list(field, field)),
+      "must be a numeric array with 3 dimensions"
+    ),
+    list(
+      list(type = "displacements", path = field, scale = c(1, 1)),
+      "Only 'type', 'path' and 'interpolation' are allowed"
+    ),
+    list(
+      list(
+        type = "displacements",
+        path = field,
+        interpolation = "bspline"
+      ),
+      "'interpolation' must be one of"
+    ),
+    list(
+      list(
+        type = "sequence",
+        transformations = list(list(type = "displacements", path = field))
+      ),
+      "a sequence cannot contain a displacements"
     ),
     list(list(type = "scale", scale = c(1, 1, 1)), "must have 2 value\\(s\\)"),
     list(list(type = "scale", scale = c(1, 0)), "greater than 0"),

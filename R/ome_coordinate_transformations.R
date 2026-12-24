@@ -712,8 +712,8 @@ ome_ct_remove <- function(x, output, input = NULL) {
   if (
     !is.null(interpolation) &&
       (!is.character(interpolation) ||
-        length(interpolation) != 1L ||
-        !interpolation %in% methods)
+         length(interpolation) != 1L ||
+         !interpolation %in% methods)
   ) {
     .stop_transformation(
       where,

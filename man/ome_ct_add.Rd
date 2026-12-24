@@ -49,7 +49,12 @@ matrix with one row per axis and one column per axis plus one, for the
 translation (for the space axes only: one row per space axis and one column
 per space axis plus one).
 \item \verb{list(type = "sequence", transformations = list(<transformation>, ...))}:
-transformations applied in order, that are not sequences or mapAxis.
+transformations applied in order, that are not sequences, mapAxis or
+displacements.
+\item \verb{list(type = "displacements", path = <array>)}: a displacement
+field (experimental). See
+\href{https://ngff.openmicroscopy.org/specifications/0.6/index.html#coordinatetransformations-metadata}{coordinate transformations}
+for more information on NGFF v0.6 coordinate transformations.
 }
 }
 \examples{

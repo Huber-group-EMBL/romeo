@@ -110,8 +110,8 @@ ome_ct_info <- function(x) {
 #' `input` axes (see [ome_cs_info()]). They can also be given for the space
 #' axes only: the other axes (e.g. channels) are then not transformed, they get
 #' a scale of 1, a translation of 0 and the identity in an affine matrix.
-#' If `mapAxis` transformation is performed, the axes of the `input` are 
-#' reordered. 
+#' If `mapAxis` transformation is performed, the axes of the `input` are
+#' reordered.
 #'
 #' The supported types are:
 #' * `list(type = "identity")`: no parameters, the coordinates are not changed.
@@ -125,7 +125,12 @@ ome_ct_info <- function(x) {
 #' translation (for the space axes only: one row per space axis and one column
 #' per space axis plus one).
 #' * `list(type = "sequence", transformations = list(<transformation>, ...))`:
-#' transformations applied in order, that are not sequences or mapAxis.
+#' transformations applied in order, that are not sequences, mapAxis or
+#' displacements.
+#' * `list(type = "displacements", path = <array>)`: a displacement
+#' field (experimental). See
+#' [coordinate transformations](https://ngff.openmicroscopy.org/specifications/0.6/index.html#coordinatetransformations-metadata)
+#' for more information on NGFF v0.6 coordinate transformations.
 #'
 #' @export
 #'
@@ -175,6 +180,10 @@ ome_ct_add <- function(
 
   # transformation
   ct <- .make_transformation(transformation, input_cs, output_cs)
+
+  if (is_spatialdata && identical(ct$type, "displacements")) {
+    stop("Displacements are not supported for spatialdata elements")
+  }
 
   # a mapAxis reorders the axes
   if (identical(ct$type, "mapAxis")) {
@@ -335,7 +344,8 @@ ome_ct_remove <- function(x, output, input = NULL) {
   "scale",
   "translation",
   "affine",
-  "sequence"
+  "sequence",
+  "displacements"
 )
 
 #' @keywords internal
@@ -364,8 +374,9 @@ ome_ct_remove <- function(x, output, input = NULL) {
       toString(.SUPPORTED_TRANSFORMATIONS)
     )
   }
-  # a mapAxis in a sequence would reorder the axes of the next transformations
-  if (nested && type %in% c("sequence", "mapAxis")) {
+  # a mapAxis in a sequence would reorder the axes of the next transformations,
+  # a displacement field is only kept for the top-level transformation
+  if (nested && type %in% c("sequence", "mapAxis", "displacements")) {
     .stop_transformation(where, "a sequence cannot contain a ", type)
   }
 
@@ -387,21 +398,40 @@ ome_ct_remove <- function(x, output, input = NULL) {
     )
   }
 
-  # fields: the parameters are named as the type (except for a sequence), an
-  # identity has none
-  field <- switch(type, identity = NULL, sequence = "transformations", type)
-  unexpected <- setdiff(names(spec), c("type", field))
+  # fields: the parameters are named as the type (except for a sequence and
+  # displacements), an identity has none, displacements also have an
+  # interpolation
+  field <- switch(
+    type,
+    identity = NULL,
+    sequence = "transformations",
+    displacements = "path",
+    type
+  )
+  allowed <- c(
+    "type",
+    field,
+    if (identical(type, "displacements")) "interpolation"
+  )
+  unexpected <- setdiff(names(spec), allowed)
   if (length(unexpected)) {
+    allowed <- paste0("'", allowed, "'")
     .stop_transformation(
       where,
       "unexpected field(s) for a ",
       type,
       ": ",
       toString(paste0("'", unexpected, "'")),
-      if (is.null(field)) {
+      if (length(allowed) == 1L) {
         ". Only 'type' is allowed"
       } else {
-        paste0(". Only 'type' and '", field, "' are allowed")
+        paste0(
+          ". Only ",
+          toString(allowed[-length(allowed)]),
+          " and ",
+          allowed[length(allowed)],
+          " are allowed"
+        )
       }
     )
   }
@@ -415,6 +445,9 @@ ome_ct_remove <- function(x, output, input = NULL) {
   value <- spec[[field]]
   if (is.null(value)) {
     .stop_transformation(where, "'", field, "' is missing")
+  }
+  if (identical(type, "displacements")) {
+    return(.make_displacements(spec, input, output, where))
   }
 
   parameters <- switch(
@@ -629,6 +662,77 @@ ome_ct_remove <- function(x, output, input = NULL) {
       nested = TRUE
     )
   })
+}
+
+# A displacement field is an array with one dimension per axis of the input and
+# one for the displacement vectors: the first, or after the time axis. Until it
+# is written to disk, the array itself is kept as the `path` of the
+# transformation.
+#' @keywords internal
+.make_displacements <- function(spec, input, output, where) {
+  axes <- .get_axis_names(input)
+  n <- length(axes)
+  types <- vapply(input$axes, function(axis) axis$type %||% "", character(1))
+  vector_dim <- match("time", types, nomatch = 0L) + 1L
+
+  # a single resolution level
+  field <- spec$path
+  if (!is.numeric(field) || length(dim(field)) != n + 1L) {
+    .stop_transformation(
+      where,
+      "'path' must be a numeric array with ",
+      n + 1L,
+      " dimensions, one per axis of '",
+      input$name,
+      "' (",
+      toString(axes),
+      ") and one for the displacement vectors"
+    )
+  }
+  if (dim(field)[vector_dim] != n) {
+    .stop_transformation(
+      where,
+      "'path' must have ",
+      n,
+      " displacement components along dimension ",
+      vector_dim,
+      ", got ",
+      dim(field)[vector_dim]
+    )
+  }
+  if (!all(is.finite(field))) {
+    .stop_transformation(
+      where,
+      "'path' must only contain finite values"
+    )
+  }
+
+  interpolation <- spec$interpolation
+  methods <- c("nearest", "linear", "cubic")
+  if (
+    !is.null(interpolation) &&
+      (!is.character(interpolation) ||
+        length(interpolation) != 1L ||
+        !interpolation %in% methods)
+  ) {
+    .stop_transformation(
+      where,
+      "'interpolation' must be one of: ",
+      toString(methods)
+    )
+  }
+
+  # the interpolation is linear by default
+  Filter(
+    Negate(is.null),
+    list(
+      type = "displacements",
+      path = field,
+      interpolation = interpolation,
+      input = list(name = input$name),
+      output = list(name = output$name)
+    )
+  )
 }
 
 #' @keywords internal

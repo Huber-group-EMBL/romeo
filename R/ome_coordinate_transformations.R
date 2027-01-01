@@ -110,8 +110,8 @@ ome_ct_info <- function(x) {
 #' `input` axes (see [ome_cs_info()]). They can also be given for the space
 #' axes only: the other axes (e.g. channels) are then not transformed, they get
 #' a scale of 1, a translation of 0 and the identity in an affine matrix.
-#' If `mapAxis` transformation is performed, the axes of the `input` are 
-#' reordered. 
+#' If `mapAxis` transformation is performed, the axes of the `input` are
+#' reordered.
 #'
 #' The supported types are:
 #' * `list(type = "identity")`: no parameters, the coordinates are not changed.

@@ -531,7 +531,7 @@ ome_ct_remove <- function(x, output, input = NULL) {
 # a permutation of the zero-based indices of the input axes
 #' @keywords internal
 .make_axis_map <- function(x, input, where) {
-  indices <- seq_along(.get_axis_names(input)) - 1L
+  indices <- seq_along(.get_ct_axes_names(input)) - 1L
   if (
     !is.numeric(x) ||
       !is.null(dim(x)) ||
@@ -545,7 +545,7 @@ ome_ct_remove <- function(x, output, input = NULL) {
       ", the zero-based indices of the axes of '",
       input$name,
       "' (",
-      toString(.get_axis_names(input)),
+      toString(.get_ct_axes_names(input)),
       ")"
     )
   }

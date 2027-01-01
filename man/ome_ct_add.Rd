@@ -29,14 +29,19 @@ image elements.
 }
 \details{
 The \code{transformation} is a named list with its \code{type} and its parameters.
-Scale, translation and affine transformations keep the axes of the \code{input}.
-Their parameters follow the order of these axes (see \code{\link[=ome_cs_info]{ome_cs_info()}}). They
-can also be given for the space axes only: the other axes (e.g. channels) are
-then not transformed, they get a scale of 1, a translation of 0 and the
-identity in an affine matrix.
+Scale, translation and affine parameters follow the order of the
+\code{input} axes (see \code{\link[=ome_cs_info]{ome_cs_info()}}). They can also be given for the space
+axes only: the other axes (e.g. channels) are then not transformed, they get
+a scale of 1, a translation of 0 and the identity in an affine matrix.
+If \code{mapAxis} transformation is performed, the axes of the \code{input} are
+reordered.
 
 The supported types are:
 \itemize{
+\item \code{list(type = "identity")}: no parameters, the coordinates are not changed.
+\item \code{list(type = "mapAxis", mapAxis = c(1, 0))}: a permutation of the axes,
+the zero-based indices of the \code{input} axes in the order of the \code{output} axes
+(e.g. \code{input} axes y, x give \code{output} axes x, y).
 \item \code{list(type = "scale", scale = c(0.5, 0.5))}: scale factors, greater than 0.
 \item \code{list(type = "translation", translation = c(10, 20))}: offsets.
 \item \code{list(type = "affine", affine = rbind(c(0, -1, 100), c(1, 0, 0)))}: a
@@ -44,7 +49,7 @@ matrix with one row per axis and one column per axis plus one, for the
 translation (for the space axes only: one row per space axis and one column
 per space axis plus one).
 \item \verb{list(type = "sequence", transformations = list(<transformation>, ...))}:
-transformations applied in order, that are not sequences.
+transformations applied in order, that are not sequences or mapAxis.
 }
 }
 \examples{

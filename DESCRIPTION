@@ -35,8 +35,6 @@ Suggests:
     testthat,
     utils,
     withr
-Remotes:
-    BIMSBbioinfo/ImageArray
 VignetteBuilder: 
     knitr
 biocViews: DataImport

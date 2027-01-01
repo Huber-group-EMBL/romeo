@@ -115,9 +115,9 @@ test_that("a spatialdata element without transformations has no rows", {
 
   blobs <- system.file("extdata", "blobs.zarr", package = "spatialdataR")
   x <- ome_read(file.path(blobs, "images", "blobs_multiscale_image"))
-  metadata <- attr(x, "metadata")
+  metadata <- metadata(x)$attributes
   metadata$ome$multiscales[[1]]$coordinateTransformations <- NULL
-  attr(x, "metadata") <- metadata
+  x@metadata$attributes <- metadata
 
   x <- ome_ct_info(x)
   expect_named(x, c("type", "input", "output"))
@@ -129,13 +129,13 @@ test_that("the input and output can be the names of coordinate systems", {
   before <- ome_ct_info(x)
 
   # a string instead of an object with a name
-  metadata <- attr(x, "metadata")
+  metadata <- metadata(x)$attributes
   transformation <- metadata$ome$multiscales[[1]]$coordinateTransformations[[1]]
   metadata$ome$multiscales[[1]]$coordinateTransformations[[1]]$input <-
     transformation$input$name
   metadata$ome$multiscales[[1]]$coordinateTransformations[[1]]$output <-
     transformation$output$name
-  attr(x, "metadata") <- metadata
+  x@metadata$attributes <- metadata
 
   expect_identical(ome_ct_info(x), before)
 })
@@ -146,7 +146,10 @@ test_that("the input is an ome_zarr object with metadata", {
   # the path is not accepted, the object is not read from the file
   expect_error(ome_ct_info(td), "'x' must be an ome_zarr object")
 
-  # extracting several levels drops the metadata
-  x <- extract_levels(ome_read(td), c(1, 3))
+  # extracting several levels keeps the metadata
+  x <- ome_read(td)
+  expect_identical(ome_ct_info(extract_levels(x, c(1, 3))), ome_ct_info(x))
+
+  x@metadata$attributes <- NULL
   expect_error(ome_ct_info(x), "ome_zarr object has no metadata")
 })

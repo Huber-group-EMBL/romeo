@@ -6,8 +6,6 @@ reference:
   - title: "Validate, read & write OME-Zarr data"
     contents:
       - starts_with("ome_")
-      - -starts_with("ome_cs_")
-      - -starts_with("ome_ct_")
   - title: "Coordinate systems and transformations"
     contents:
       - starts_with("ome_cs_")

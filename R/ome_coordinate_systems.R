@@ -27,10 +27,7 @@ ome_cs_info <- function(x) {
   name <- vapply(coordinate_systems, function(cs) cs$name, character(1))
   axes <- vapply(
     coordinate_systems,
-    function(cs) {
-      vapply(cs$axes, function(axis) axis$name, character(1)) |>
-        paste(collapse = ",")
-    },
+    function(cs) paste(.axes_names(cs$axes), collapse = ","),
     character(1)
   )
   data.frame(
@@ -48,10 +45,7 @@ ome_cs_info <- function(x) {
   if (is.null(intrinsic)) {
     axes <- multiscale$axes
     intrinsic <- list(
-      name = paste(
-        vapply(axes, function(axis) axis$name, character(1)),
-        collapse = ""
-      ),
+      name = paste(.axes_names(axes), collapse = ""),
       axes = axes
     )
   }
